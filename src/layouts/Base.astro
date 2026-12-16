@@ -1,0 +1,108 @@
+---
+import "@fontsource-variable/inter";
+import "@fontsource-variable/bricolage-grotesque";
+import "../styles/global.css";
+import Icon from "../components/Icon.astro";
+import { PROPOSE_URL, REPO_URL, withBase } from "../lib/data";
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: "home" | "about";
+}
+
+const {
+  title,
+  description = "Une sélection d'outils, de banques de ressources et d'inspirations pour les étudiants MMI : typo, couleurs, UI, 3D, dev web, accessibilité…",
+  current = "home",
+} = Astro.props;
+
+const fullTitle = title ? `${title} · MMI Ressources` : "MMI Ressources — les bons outils pour vos projets";
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(withBase("og-image.jpg"), Astro.site);
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={withBase("favicon.svg")} type="image/svg+xml" />
+    <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111112" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Thème appliqué avant le rendu pour éviter un flash -->
+    <script is:inline>
+      (() => {
+        const saved = localStorage.getItem("mmi-theme");
+        const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href={withBase()} aria-label="MMI Ressources, accueil">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span class="brand-name">MMI Ressources</span>
+        </a>
+
+        <nav class="topnav" aria-label="Navigation principale">
+          <a href={withBase()} aria-current={current === "home" ? "page" : undefined}>Ressources</a>
+          <a href={withBase("a-propos/")} aria-current={current === "about" ? "page" : undefined}>À propos</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Basculer le thème clair / sombre">
+            <Icon name="moon" class="only-light" />
+            <Icon name="sun" class="only-dark" />
+          </button>
+          <a class="btn btn-primary btn-propose" href={PROPOSE_URL} target="_blank" rel="noopener">
+            <Icon name="plus" size={16} />
+            <span class="btn-label">Proposer<span class="hide-sm"> un lien</span></span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenu">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p>Fait par Sacha G. pour les étudiants MMI · Liens externes : vérifiez toujours les licences.</p>
+        <div class="footer-links">
+          <a href={withBase("a-propos/")} class="footer-link">À propos</a>
+          <a href={REPO_URL} target="_blank" rel="noopener" class="footer-link">
+            <Icon name="github" size={16} /> Code source
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById("theme-toggle");
+      btn?.addEventListener("click", () => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        localStorage.setItem("mmi-theme", next);
+      });
+    </script>
+  </body>
+</html>

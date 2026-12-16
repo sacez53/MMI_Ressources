@@ -1,0 +1,174 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import ResourceCard from "../components/ResourceCard.astro";
+import {
+  categories,
+  countByCategory,
+  pricingLabels,
+  PROPOSE_URL,
+  resources,
+  sortedResources,
+  tagLabels,
+} from "../lib/data";
+
+// Grille : un titre de groupe avant chaque catégorie, puis ses cartes.
+let order = 0;
+const groups = categories.map((c) => ({
+  category: c,
+  headingOrder: order++,
+  items: sortedResources.filter((r) => r.category === c.id).map((r) => ({ r, order: order++ })),
+}));
+---
+
+<Base>
+  <section class="hero">
+    <h1>Les bons outils pour vos projets <span class="accent">MMI</span>.</h1>
+    <p class="lede">
+      {resources.length} ressources choisies pour les étudiants : typo, couleurs, UI, 3D, son, dev web,
+      accessibilité… Cherchez, filtrez et gardez vos favoris sous la main.
+    </p>
+    <div class="search" role="search">
+      <Icon name="search" size={20} class="search-icon" />
+      <label for="search" class="visually-hidden">Rechercher une ressource</label>
+      <input
+        id="search"
+        type="search"
+        placeholder="Rechercher un outil, un usage, un tag…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="filters-backdrop" id="filters-backdrop" hidden></div>
+    <aside class="filters" id="filters" aria-label="Filtres">
+      <div class="filters-head">
+        <h2>Filtres</h2>
+        <button class="icon-btn" type="button" id="close-filters" aria-label="Fermer les filtres">
+          <Icon name="x" />
+        </button>
+      </div>
+
+      <form id="filter-form" class="filters-body">
+        <fieldset>
+          <legend>Catégories</legend>
+          <ul class="check-list">
+            {
+              categories.map((c) => (
+                <li>
+                  <label class="check" title={c.description}>
+                    <input type="checkbox" name="cat" value={c.id} />
+                    <span class="check-label">{c.label}</span>
+                    <span class="check-count">{countByCategory(c.id)}</span>
+                  </label>
+                </li>
+              ))
+            }
+          </ul>
+        </fieldset>
+
+        <fieldset>
+          <legend>Tarif</legend>
+          <div class="chip-group">
+            {
+              Object.entries(pricingLabels).map(([id, label]) => (
+                <label class="chip-check">
+                  <input type="checkbox" name="prix" value={id} />
+                  <span>{label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Langue du site</legend>
+          <div class="chip-group">
+            <label class="chip-check"><input type="checkbox" name="langue" value="fr" /><span>Français</span></label>
+            <label class="chip-check"><input type="checkbox" name="langue" value="en" /><span>Anglais</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Type</legend>
+          <div class="chip-group">
+            {
+              Object.entries(tagLabels).map(([id, label]) => (
+                <label class="chip-check">
+                  <input type="checkbox" name="type" value={id} />
+                  <span>{label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="filters-foot">
+        <button class="btn btn-ghost" type="button" data-reset>Tout effacer</button>
+        <button class="btn btn-primary" type="button" id="apply-filters">Voir <span data-count>{resources.length}</span> résultats</button>
+      </div>
+    </aside>
+
+    <section class="results" aria-labelledby="results-title">
+      <h2 id="results-title" class="visually-hidden">Ressources</h2>
+      <div class="toolbar">
+        <button class="btn btn-ghost filters-open" type="button" id="open-filters" aria-controls="filters" aria-expanded="false">
+          <Icon name="filter" size={16} />
+          Filtres <span class="badge" id="filter-badge" hidden></span>
+        </button>
+        <p class="result-count" id="result-count" aria-live="polite">{resources.length} ressources</p>
+        <div class="toolbar-right">
+          <button class="btn btn-ghost fav-toggle" type="button" id="fav-toggle" aria-pressed="false">
+            <Icon name="star" size={16} />
+            Favoris <span class="badge" id="fav-count">0</span>
+          </button>
+          <label class="select">
+            <span class="visually-hidden">Trier</span>
+            <select id="sort">
+              <option value="categorie">Par catégorie</option>
+              <option value="az">De A à Z</option>
+              <option value="recent">Plus récents</option>
+            </select>
+          </label>
+          <button class="icon-btn" type="button" id="density-toggle" aria-pressed="false" aria-label="Affichage compact">
+            <Icon name="rows" class="when-grid" />
+            <Icon name="grid" class="when-compact" />
+          </button>
+        </div>
+      </div>
+
+      <div class="active-filters" id="active-filters" hidden></div>
+
+      <div class="grid" id="grid" data-mode="categorie">
+        {
+          groups.map((g) => (
+            <Fragment>
+              <h3 class="group-title" data-group={g.category.id} data-order={g.headingOrder}>
+                {g.category.label}
+                <span>{g.items.length}</span>
+              </h3>
+              {g.items.map(({ r, order }) => <ResourceCard resource={r} order={order} />)}
+            </Fragment>
+          ))
+        }
+      </div>
+
+      <div class="empty" id="empty" hidden>
+        <p class="empty-title">Aucune ressource ne correspond.</p>
+        <p>Essayez d'autres mots-clés ou retirez des filtres. Il manque un outil&nbsp;?</p>
+        <div class="empty-actions">
+          <button class="btn btn-ghost" type="button" data-reset>Effacer les filtres</button>
+          <a class="btn btn-primary" href={PROPOSE_URL} target="_blank" rel="noopener">Proposer un lien</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import "../scripts/explorer.ts";
+</script>

@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import { withBase } from "../lib/data";
+---
+
+<Base title="Page introuvable">
+  <section class="prose">
+    <h1>Page introuvable</h1>
+    <p class="lede">Cette page n'existe pas ou a été déplacée.</p>
+    <p><a class="btn btn-primary" href={withBase()} style="color: var(--accent-ink)">Retour aux ressources</a></p>
+  </section>
+</Base>

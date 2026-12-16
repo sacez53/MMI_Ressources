@@ -1,0 +1,46 @@
+---
+import Base from "../layouts/Base.astro";
+import { categories, PROPOSE_URL, REPO_URL, resources } from "../lib/data";
+
+const free = resources.filter((r) => r.pricing === "gratuit").length;
+---
+
+<Base title="À propos" current="about" description="Pourquoi MMI Ressources existe, comment il est fait et comment proposer un lien.">
+  <article class="prose">
+    <h1>À propos</h1>
+    <p class="lede">
+      <strong>MMI Ressources</strong> rassemble au même endroit les outils, banques de ressources et sources
+      d'inspiration utiles aux étudiants en Métiers du Multimédia et de l'Internet.
+    </p>
+
+    <div class="stats">
+      <div class="stat"><strong>{resources.length}</strong><span>ressources</span></div>
+      <div class="stat"><strong>{categories.length}</strong><span>catégories</span></div>
+      <div class="stat"><strong>{free}</strong><span>entièrement gratuites</span></div>
+    </div>
+
+    <h2>Comment s'en servir</h2>
+    <ul>
+      <li>Tapez <strong>/</strong> pour aller directement à la recherche : elle porte sur les noms, descriptions, catégories et types.</li>
+      <li>Combinez les filtres (catégorie, tarif, langue, type) ; l'adresse de la page change avec eux, vous pouvez donc la partager.</li>
+      <li>Cliquez sur l'étoile d'une carte pour l'ajouter à vos favoris. Ils restent enregistrés dans votre navigateur, sans compte.</li>
+    </ul>
+
+    <h2>Proposer une ressource</h2>
+    <p>
+      Il manque un outil que vous utilisez en cours ou en projet&nbsp;? <a href={PROPOSE_URL} target="_blank" rel="noopener">Proposez-le via le formulaire GitHub</a>
+      (un compte GitHub gratuit est nécessaire). Chaque proposition est relue avant d'être ajoutée.
+    </p>
+
+    <h2>Côté technique</h2>
+    <p>
+      Le site est généré avec <a href="https://astro.build/" target="_blank" rel="noopener">Astro</a> à partir d'un seul fichier
+      de données, puis publié sur GitHub Pages. La recherche et les filtres fonctionnent entièrement dans le navigateur.
+      Les icônes des sites sont fournies par le service de favicons de DuckDuckGo. Le code est
+      <a href={REPO_URL} target="_blank" rel="noopener">ouvert sur GitHub</a>.
+    </p>
+
+    <h2>Auteur</h2>
+    <p>Projet imaginé, designé et développé par <strong>Sacha G.</strong>, étudiant MMI.</p>
+  </article>
+</Base>

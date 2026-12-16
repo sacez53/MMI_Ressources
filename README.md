@@ -1,83 +1,77 @@
 # MMI Ressources
 
-Ce site web est un site web imaginer dans le but de regrouper des liens sur différents outils, ressources, logiciel, ou autres a destination des étudiant de MMI.
+Une sélection d'outils, de banques de ressources et d'inspirations pour les étudiants en MMI : typo, couleurs, UI/UX, 3D, son, dev web, accessibilité…
 
-## Accès
-Lien : [GITHUB PAGE](https://sacez53.github.io/MMI_Ressources/)
+**Site :** https://sacez53.github.io/MMI_Ressources/
 
-## Roadmap
+## Fonctionnalités
 
-- Mettre en place le HTML de base du site.
-- Mettre en place le CSS de base du site.
-- Crée une première version statique du site (lien directement integré manuellement dans le HTML).
-- Crée une base de donnée de liens avec certains critères dans "data.json" (ajouter les critères a la dans la sections "Features").
-- Crée une version non statique du site (mettre en place le fait que les donnée soit issues directement du fichier "data.json").
+- Recherche plein texte (nom, description, catégorie, type), raccourci <kbd>/</kbd>
+- Filtres combinables : catégorie, tarif, langue du site, type de ressource
+- Filtres, recherche et tri enregistrés dans l'URL : une recherche se partage par lien
+- Favoris enregistrés dans le navigateur (sans compte)
+- Tri par catégorie, alphabétique ou par date d'ajout ; affichage en cartes ou compact
+- Thème clair / sombre
+- Bouton « Proposer un lien » qui ouvre un formulaire d'issue GitHub
 
-## Features
+## Développement
 
-- Tri des liens par catégories
-  - inspiration
-  - color_palette
-  - accessibility
-  - icon
-  - typo
-  - image_bank
-  - mockup
-  - tendencies
-  - tuto_masterclass_workshop
-  - graphic_chart
-  - design_history
-  - photographer_website
-  - portfolio_etudiant
-- Mobile et Desktop version
-- Autres features (prochainement)
+Prérequis : Node.js 22.23 ou plus (24 recommandé).
 
-## File Tree
+```bash
+npm install
+npm run dev      # http://localhost:4321/MMI_Ressources/
+npm run build    # génère le site dans dist/
+npm run check    # vérifie data.json (ajouter -- --links pour tester les liens)
 ```
-📁 MMI_Ressources/
-    ├── 📁 .github/
-    │   └── 📁 workflows/
-    │       └── 📄 static.yml
-    ├── 📁 data/
-    │   └── 🔢 data.json
-    ├── 📁 js/
-    │   └── 🟨 app.js
-    ├── 📁 src/
-    │   ├── 📁 bases_de_données/
-    │   │   ├── 📄 MMI_Ressources.csv
-    │   │   └── 📄 MMI_Ressources.xlsx
-    │   └── 📁 social_prewiew_img/
-    │       └── 🖼️ social_prewiew_img_08092026.jpg
-    ├── 📁 style/
-    │   └── 🎨 style.css
-    ├── 📁 vector/
-    │   ├── 🖼️ account_box_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg
-    │   ├── 🖼️ arrow_outward_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg
-    │   ├── 🖼️ home_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg
-    │   ├── 🖼️ info_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg
-    │   └── 🖼️ settings_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg
-    ├── 📄 about.html
-    ├── 📄 index.html
-    └── 📄 README.md
 
+Chaque push sur `main` lance le workflow [`deploy.yml`](.github/workflows/deploy.yml) : vérification des données, build Astro, puis publication sur GitHub Pages.
+
+## Ajouter une ressource
+
+Toutes les données sont dans [`src/data/data.json`](src/data/data.json). Ajoutez un objet dans `resources` :
+
+```json
+{
+  "id": "coolors",
+  "name": "Coolors",
+  "url": "https://coolors.co/",
+  "description": "Générateur rapide de palettes de couleurs.",
+  "category": "couleurs",
+  "tags": ["outil", "generateur"],
+  "pricing": "freemium",
+  "lang": "en",
+  "addedAt": "2026-12-16"
+}
+```
+
+- `category` : un `id` de la liste `categories`
+- `tags` : des clés de l'objet `tags`
+- `pricing` : `gratuit`, `freemium` ou `payant`
+- `lang` : langue du site, `fr` ou `en`
+- `addedAt` : date d'ajout ; le badge « Nouveau » s'affiche pendant 60 jours
+
+Lancez `npm run check` avant de committer.
+
+## Structure
+
+```
+src/
+  data/data.json          Catégories, tags, tarifs et ressources
+  lib/data.ts             Types et fonctions utilitaires
+  layouts/Base.astro      En-tête, pied de page, métadonnées
+  components/             Carte de ressource, icônes
+  pages/                  Accueil, À propos, 404
+  scripts/explorer.ts     Recherche, filtres, favoris (côté navigateur)
+  styles/global.css       Styles et thèmes
+public/                   Favicon et image de partage
+scripts/check-data.mjs    Validation des données
 ```
 
 ## Tech
 
-![html5](https://www.readmecodegen.com/api/social-icon?name=html5&size=40)
-![css3](https://www.readmecodegen.com/api/social-icon?name=css3&size=40)
-![javascript](https://www.readmecodegen.com/api/social-icon?name=javascript&size=40)
+[Astro](https://astro.build/) · TypeScript · CSS · GitHub Pages
 
+## Licence
 
-## Badges
-
-![License: MIT License](https://img.shields.io/badge/License-mit-blue.svg)
-
-
-
-## Authors
-
-- [@sacez53](https://github.com/sacez53/)
-
-
-Made with ❤️ by Sacha G.
+MIT. Fait par [@sacez53](https://github.com/sacez53/).

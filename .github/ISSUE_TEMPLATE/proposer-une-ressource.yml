@@ -1,0 +1,64 @@
+name: Proposer une ressource
+description: Suggérer un outil, un site ou une ressource à ajouter à MMI Ressources.
+title: "[Ressource] "
+labels: ["ressource"]
+body:
+  - type: markdown
+    attributes:
+      value: Merci pour la proposition ! Elle sera relue avant d'être ajoutée au site.
+  - type: input
+    id: nom
+    attributes:
+      label: Nom de la ressource
+      placeholder: ex. Coolors
+    validations:
+      required: true
+  - type: input
+    id: lien
+    attributes:
+      label: Lien
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: categorie
+    attributes:
+      label: Catégorie
+      options:
+        - Inspiration
+        - UI / UX
+        - Couleurs
+        - Typographie
+        - Icônes & illustrations
+        - Images & vidéos libres
+        - Mockups
+        - Ressources graphiques
+        - Motion & 3D
+        - Audiovisuel & son
+        - Développement web
+        - Accessibilité
+        - Chartes graphiques
+        - Tendances & veille
+        - Tutos & formations
+        - Histoire du design
+        - Photographes
+        - Portfolios MMI
+        - Autre / je ne sais pas
+    validations:
+      required: true
+  - type: dropdown
+    id: tarif
+    attributes:
+      label: Tarif
+      options:
+        - Gratuit
+        - Freemium
+        - Payant
+        - Je ne sais pas
+  - type: textarea
+    id: description
+    attributes:
+      label: Pourquoi est-ce utile ?
+      description: Une ou deux phrases pour la description de la carte.
+    validations:
+      required: true
