@@ -1,32 +1,42 @@
-// Recherche, filtres (synchronisés dans l'URL), tri, favoris et affichage compact.
+// Recherche, vues, filtres (synchronisés dans l'URL), tri, favoris et affichage.
 
 type Sort = "categorie" | "az" | "recent";
+type View = "tous" | "favoris" | "nouveautes";
+type Layout = "cartes" | "liste";
 const FILTER_KEYS = ["cat", "prix", "langue", "type"] as const;
 type FilterKey = (typeof FILTER_KEYS)[number];
+const ADVANCED: FilterKey[] = ["prix", "langue", "type"];
 
 const FAV_KEY = "mmi-favoris";
-const DENSITY_KEY = "mmi-compact";
+const LAYOUT_KEY = "mmi-affichage";
+const DEFAULT_DESC = document.getElementById("view-desc")!.textContent!;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const grid = $<HTMLDivElement>("grid");
 const search = $<HTMLInputElement>("search");
-const form = $<HTMLFormElement>("filter-form");
+const searchClear = $<HTMLButtonElement>("search-clear");
 const sortSelect = $<HTMLSelectElement>("sort");
 const resultCount = $<HTMLParagraphElement>("result-count");
 const empty = $<HTMLDivElement>("empty");
-const activeBox = $<HTMLDivElement>("active-filters");
-const filterBadge = $<HTMLSpanElement>("filter-badge");
-const favToggle = $<HTMLButtonElement>("fav-toggle");
+const viewTitle = $<HTMLHeadingElement>("view-title");
+const viewDesc = $<HTMLParagraphElement>("view-desc");
 const favCount = $<HTMLSpanElement>("fav-count");
-const densityToggle = $<HTMLButtonElement>("density-toggle");
-const filtersPanel = $<HTMLElement>("filters");
-const backdrop = $<HTMLDivElement>("filters-backdrop");
-const openFiltersBtn = $<HTMLButtonElement>("open-filters");
+const advanced = $<HTMLDivElement>("advanced");
+const advancedToggle = $<HTMLButtonElement>("advanced-toggle");
+const advancedCount = $<HTMLSpanElement>("advanced-count");
+const resetBtn = $<HTMLButtonElement>("reset-btn");
+const shareBtn = $<HTMLButtonElement>("share-btn");
 
 const cards = [...grid.querySelectorAll<HTMLElement>(".card")];
 const headings = [...grid.querySelectorAll<HTMLElement>(".group-title")];
+const scopes = [...document.querySelectorAll<HTMLButtonElement>("[data-view]")];
+const layoutBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-layout]")];
+const inputs = (key: FilterKey) => [...document.querySelectorAll<HTMLInputElement>(`input[name="${key}"]`)];
+const checked = (key: FilterKey) => inputs(key).filter((i) => i.checked).map((i) => i.value);
 const normalize = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+let view: View = "tous";
 
 // --- Favoris -------------------------------------------------------------
 const readFavs = (): Set<string> => {
@@ -37,14 +47,13 @@ const readFavs = (): Set<string> => {
   }
 };
 let favs = readFavs();
-let favOnly = false;
 
 function renderFavs() {
   for (const btn of grid.querySelectorAll<HTMLButtonElement>("[data-fav]")) {
     const on = favs.has(btn.dataset.fav!);
-    btn.setAttribute("aria-pressed", String(on));
     const name = btn.closest(".card")?.querySelector(".card-link")?.firstChild?.textContent ?? "";
-    btn.setAttribute("aria-label", `${on ? "Retirer" : "Ajouter"} ${name} ${on ? "des" : "aux"} favoris`);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", on ? `Retirer ${name} des favoris` : `Ajouter ${name} aux favoris`);
   }
   favCount.textContent = String(favs.size);
 }
@@ -56,10 +65,9 @@ grid.addEventListener("click", (e) => {
   favs.has(id) ? favs.delete(id) : favs.add(id);
   localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
   renderFavs();
-  if (favOnly) apply();
+  if (view === "favoris") apply();
 });
 
-// Favoris modifiés dans un autre onglet
 window.addEventListener("storage", (e) => {
   if (e.key !== FAV_KEY) return;
   favs = readFavs();
@@ -67,37 +75,30 @@ window.addEventListener("storage", (e) => {
   apply();
 });
 
-favToggle.addEventListener("click", () => {
-  favOnly = !favOnly;
-  apply();
-});
-
-// --- Lecture / écriture de l'état ---------------------------------------
-const checked = (key: FilterKey) =>
-  [...form.querySelectorAll<HTMLInputElement>(`input[name="${key}"]:checked`)].map((i) => i.value);
-
+// --- URL -----------------------------------------------------------------
 function readUrl() {
   const p = new URLSearchParams(location.search);
   search.value = p.get("q") ?? "";
   for (const key of FILTER_KEYS) {
     const values = new Set((p.get(key) ?? "").split(",").filter(Boolean));
-    form.querySelectorAll<HTMLInputElement>(`input[name="${key}"]`).forEach((i) => (i.checked = values.has(i.value)));
+    inputs(key).forEach((i) => (i.checked = values.has(i.value)));
   }
   const tri = p.get("tri");
   sortSelect.value = tri === "az" || tri === "recent" ? tri : "categorie";
-  favOnly = p.get("favoris") === "1";
+  const vue = p.get("vue");
+  view = vue === "favoris" || vue === "nouveautes" ? vue : "tous";
 }
 
 function writeUrl() {
   const p = new URLSearchParams();
   const q = search.value.trim();
   if (q) p.set("q", q);
+  if (view !== "tous") p.set("vue", view);
   for (const key of FILTER_KEYS) {
     const v = checked(key);
     if (v.length) p.set(key, v.join(","));
   }
   if (sortSelect.value !== "categorie") p.set("tri", sortSelect.value);
-  if (favOnly) p.set("favoris", "1");
   const qs = p.toString().replace(/%2C/g, ",");
   history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
 }
@@ -118,12 +119,37 @@ function reorder(sort: Sort) {
   grid.append(...items);
 }
 
-// --- Application des filtres ---------------------------------------------
+// --- Titre de la vue -----------------------------------------------------
+function renderIntro(cats: string[]) {
+  const catLabels = inputs("cat").filter((i) => i.checked).map((i) => i.dataset.label!);
+  let title = "Toutes les ressources";
+  let desc = DEFAULT_DESC;
+  if (view === "favoris") {
+    title = "Favoris";
+    desc = "Les ressources que vous avez marquées d'une étoile. Elles restent enregistrées dans ce navigateur.";
+  } else if (view === "nouveautes") {
+    title = "Nouveautés";
+    desc = "Les ressources ajoutées ces 60 derniers jours.";
+  } else if (cats.length === 1) {
+    const input = inputs("cat").find((i) => i.checked);
+    title = catLabels[0];
+    desc = input?.closest("label")?.getAttribute("title") ?? desc;
+  } else if (cats.length > 1) {
+    title = `${cats.length} catégories`;
+    desc = catLabels.join(", ") + ".";
+  }
+  viewTitle.textContent = title;
+  viewDesc.textContent = desc;
+}
+
+// --- Application ---------------------------------------------------------
 function apply() {
-  const words = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+  const q = search.value.trim();
+  const words = normalize(q).split(/\s+/).filter(Boolean);
   const f = Object.fromEntries(FILTER_KEYS.map((k) => [k, checked(k)])) as Record<FilterKey, string[]>;
 
   let visible = 0;
+  let free = 0;
   const perGroup = new Map<string, number>();
   for (const card of cards) {
     const d = card.dataset;
@@ -133,10 +159,12 @@ function apply() {
       (!f.prix.length || f.prix.includes(d.pricing!)) &&
       (!f.langue.length || f.langue.includes(d.lang!)) &&
       (!f.type.length || d.tags!.split(" ").some((t) => f.type.includes(t))) &&
-      (!favOnly || favs.has(d.id!));
+      (view !== "favoris" || favs.has(d.id!)) &&
+      (view !== "nouveautes" || d.new === "1");
     card.hidden = !show;
     if (show) {
       visible++;
+      if (d.pricing === "gratuit") free++;
       perGroup.set(d.category!, (perGroup.get(d.category!) ?? 0) + 1);
     }
   }
@@ -148,75 +176,84 @@ function apply() {
     h.querySelector("span")!.textContent = String(n);
   }
 
-  const label = `${visible} ressource${visible > 1 ? "s" : ""}`;
-  resultCount.textContent = favOnly ? `${label} en favoris` : label;
+  // Compteurs et états
+  resultCount.textContent = `${visible} ressource${visible > 1 ? "s" : ""} affichée${visible > 1 ? "s" : ""}`;
   empty.hidden = visible > 0;
-  if (favOnly && favs.size === 0) {
-    empty.querySelector(".empty-title")!.textContent = "Aucun favori pour l'instant.";
-  } else {
-    empty.querySelector(".empty-title")!.textContent = "Aucune ressource ne correspond.";
-  }
-  document.querySelectorAll("[data-count]").forEach((el) => (el.textContent = String(visible)));
+  empty.querySelector(".empty-title")!.textContent =
+    view === "favoris" && favs.size === 0
+      ? "Aucun favori pour l'instant. Cliquez sur l'étoile d'une ressource pour l'ajouter."
+      : "Aucune ressource ne correspond.";
 
-  favToggle.setAttribute("aria-pressed", String(favOnly));
-  renderActive(f);
+  const pct = visible ? Math.round((free / visible) * 100) : 0;
+  $("stat-total").textContent = `${visible} ressource${visible > 1 ? "s" : ""}`;
+  $("stat-free").textContent = `${free} gratuite${free > 1 ? "s" : ""}`;
+  $("stat-pct").textContent = `${pct}%`;
+  $("stat-bar").style.width = `${pct}%`;
+
+  // « Toutes » n'est surligné que si aucune catégorie n'est choisie
+  scopes.forEach((s) =>
+    s.setAttribute("aria-pressed", String(s.dataset.view === view && !(view === "tous" && f.cat.length))),
+  );
+  const advancedActive = ADVANCED.reduce((n, k) => n + f[k].length, 0);
+  advancedCount.hidden = advancedActive === 0;
+  advancedCount.textContent = String(advancedActive);
+  searchClear.hidden = !q;
+  resetBtn.hidden = !(q || view !== "tous" || FILTER_KEYS.some((k) => f[k].length));
+
+  renderIntro(f.cat);
   writeUrl();
 }
 
-// Pastilles des filtres actifs, cliquables pour les retirer
-function renderActive(f: Record<FilterKey, string[]>) {
-  activeBox.replaceChildren();
-  let n = 0;
-  for (const key of FILTER_KEYS) {
-    for (const value of f[key]) {
-      const input = form.querySelector<HTMLInputElement>(`input[name="${key}"][value="${value}"]`);
-      const text = input?.closest("label")?.querySelector("span")?.textContent ?? value;
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "active-chip";
-      chip.innerHTML = `<span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
-      chip.querySelector("span")!.textContent = text;
-      chip.setAttribute("aria-label", `Retirer le filtre ${text}`);
-      chip.addEventListener("click", () => {
-        if (input) input.checked = false;
-        apply();
-      });
-      activeBox.append(chip);
-      n++;
-    }
-  }
-  if (n > 1) {
-    const clear = document.createElement("button");
-    clear.type = "button";
-    clear.className = "active-clear";
-    clear.textContent = "Tout effacer";
-    clear.addEventListener("click", resetAll);
-    activeBox.append(clear);
-  }
-  activeBox.hidden = n === 0;
-  filterBadge.hidden = n === 0;
-  filterBadge.textContent = String(n);
-}
-
 function resetAll() {
-  form.reset();
+  FILTER_KEYS.forEach((k) => inputs(k).forEach((i) => (i.checked = false)));
   search.value = "";
-  favOnly = false;
+  view = "tous";
   apply();
 }
 
 // --- Événements ----------------------------------------------------------
 search.addEventListener("input", apply);
-form.addEventListener("change", apply);
+document.addEventListener("change", (e) => {
+  if ((e.target as HTMLElement).matches("input[type=checkbox][name]")) apply();
+});
 sortSelect.addEventListener("change", () => {
   reorder(sortSelect.value as Sort);
   apply();
 });
+scopes.forEach((s) =>
+  s.addEventListener("click", () => {
+    view = s.dataset.view as View;
+    apply();
+  }),
+);
+searchClear.addEventListener("click", () => {
+  search.value = "";
+  apply();
+  search.focus();
+});
+resetBtn.addEventListener("click", resetAll);
 document.querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", resetAll));
+
+advancedToggle.addEventListener("click", () => {
+  const open = advanced.hidden;
+  advanced.hidden = !open;
+  advancedToggle.setAttribute("aria-expanded", String(open));
+});
+
+shareBtn.addEventListener("click", async () => {
+  const label = shareBtn.textContent;
+  try {
+    await navigator.clipboard.writeText(location.href);
+    shareBtn.textContent = "Lien copié ✓";
+  } catch {
+    shareBtn.textContent = "Copie impossible : utilisez la barre d'adresse";
+  }
+  setTimeout(() => (shareBtn.textContent = label), 2000);
+});
 
 document.addEventListener("keydown", (e) => {
   const target = e.target as HTMLElement;
-  const typing = target.closest("input, textarea, select, [contenteditable]");
+  const typing = target.closest("input:not([type=checkbox]), textarea, select, [contenteditable]");
   if (e.key === "/" && !typing) {
     e.preventDefault();
     search.focus();
@@ -224,39 +261,16 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "Escape" && target === search && search.value) {
     search.value = "";
     apply();
-  } else if (e.key === "Escape" && filtersPanel.classList.contains("open")) {
-    closeFilters();
   }
 });
 
-// --- Panneau de filtres (mobile) -----------------------------------------
-function openFilters() {
-  filtersPanel.classList.add("open");
-  backdrop.hidden = false;
-  document.body.classList.add("no-scroll");
-  openFiltersBtn.setAttribute("aria-expanded", "true");
-  $<HTMLButtonElement>("close-filters").focus();
+// --- Affichage cartes / liste --------------------------------------------
+function setLayout(layout: Layout) {
+  document.body.dataset.layout = layout;
+  layoutBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layout === layout)));
+  localStorage.setItem(LAYOUT_KEY, layout);
 }
-function closeFilters() {
-  filtersPanel.classList.remove("open");
-  backdrop.hidden = true;
-  document.body.classList.remove("no-scroll");
-  openFiltersBtn.setAttribute("aria-expanded", "false");
-  openFiltersBtn.focus();
-}
-openFiltersBtn.addEventListener("click", openFilters);
-$("close-filters").addEventListener("click", closeFilters);
-$("apply-filters").addEventListener("click", closeFilters);
-backdrop.addEventListener("click", closeFilters);
-
-// --- Affichage compact ---------------------------------------------------
-function setCompact(on: boolean) {
-  document.body.classList.toggle("compact", on);
-  densityToggle.setAttribute("aria-pressed", String(on));
-  densityToggle.setAttribute("aria-label", on ? "Affichage en cartes" : "Affichage compact");
-  localStorage.setItem(DENSITY_KEY, on ? "1" : "0");
-}
-densityToggle.addEventListener("click", () => setCompact(!document.body.classList.contains("compact")));
+layoutBtns.forEach((b) => b.addEventListener("click", () => setLayout(b.dataset.layout as Layout)));
 
 // --- Favicons : repli sur l'initiale si l'icône ne charge pas -------------
 const dropIcon = (img: HTMLImageElement) => img.remove();
@@ -275,7 +289,11 @@ grid.querySelectorAll<HTMLImageElement>(".favicon img").forEach((img) => {
 
 // --- Démarrage -----------------------------------------------------------
 readUrl();
-setCompact(localStorage.getItem(DENSITY_KEY) === "1");
+if (ADVANCED.some((k) => checked(k).length)) {
+  advanced.hidden = false;
+  advancedToggle.setAttribute("aria-expanded", "true");
+}
+setLayout(localStorage.getItem(LAYOUT_KEY) === "liste" ? "liste" : "cartes");
 renderFavs();
 reorder(sortSelect.value as Sort);
 apply();

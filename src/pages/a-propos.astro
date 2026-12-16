@@ -5,25 +5,27 @@ import { categories, PROPOSE_URL, REPO_URL, resources } from "../lib/data";
 const free = resources.filter((r) => r.pricing === "gratuit").length;
 ---
 
-<Base title="À propos" current="about" description="Pourquoi MMI Ressources existe, comment il est fait et comment proposer un lien.">
-  <article class="prose">
+<Base title="À propos" description="Pourquoi MMI Ressources existe, comment il est fait et comment proposer un lien.">
+  <main class="prose" id="contenu">
+    <p class="eyebrow">Le projet</p>
     <h1>À propos</h1>
     <p class="lede">
       <strong>MMI Ressources</strong> rassemble au même endroit les outils, banques de ressources et sources
       d'inspiration utiles aux étudiants en Métiers du Multimédia et de l'Internet.
     </p>
 
-    <div class="stats">
-      <div class="stat"><strong>{resources.length}</strong><span>ressources</span></div>
-      <div class="stat"><strong>{categories.length}</strong><span>catégories</span></div>
-      <div class="stat"><strong>{free}</strong><span>entièrement gratuites</span></div>
+    <div class="stat-grid">
+      <div class="panel"><strong>{resources.length}</strong><span>ressources</span></div>
+      <div class="panel"><strong>{categories.length}</strong><span>catégories</span></div>
+      <div class="panel"><strong>{free}</strong><span>entièrement gratuites</span></div>
     </div>
 
     <h2>Comment s'en servir</h2>
     <ul>
       <li>Tapez <strong>/</strong> pour aller directement à la recherche : elle porte sur les noms, descriptions, catégories et types.</li>
       <li>Combinez les filtres (catégorie, tarif, langue, type) ; l'adresse de la page change avec eux, vous pouvez donc la partager.</li>
-      <li>Cliquez sur l'étoile d'une carte pour l'ajouter à vos favoris. Ils restent enregistrés dans votre navigateur, sans compte.</li>
+      <li>Cliquez sur l'étoile d'une ressource pour l'ajouter à vos favoris. Ils restent enregistrés dans votre navigateur, sans compte.</li>
+      <li>Passez de l'affichage en cartes à l'affichage en liste avec le sélecteur au-dessus des résultats.</li>
     </ul>
 
     <h2>Proposer une ressource</h2>
@@ -42,5 +44,5 @@ const free = resources.filter((r) => r.pricing === "gratuit").length;
 
     <h2>Auteur</h2>
     <p>Projet imaginé, designé et développé par <strong>Sacha G.</strong>, étudiant MMI.</p>
-  </article>
+  </main>
 </Base>

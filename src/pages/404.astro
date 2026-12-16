@@ -4,9 +4,10 @@ import { withBase } from "../lib/data";
 ---
 
 <Base title="Page introuvable">
-  <section class="prose">
+  <main class="prose" id="contenu">
+    <p class="eyebrow">Erreur 404</p>
     <h1>Page introuvable</h1>
     <p class="lede">Cette page n'existe pas ou a été déplacée.</p>
-    <p><a class="btn btn-primary" href={withBase()} style="color: var(--accent-ink)">Retour aux ressources</a></p>
-  </section>
+    <p><a class="btn-main inline" href={withBase()}>Retour aux ressources</a></p>
+  </main>
 </Base>

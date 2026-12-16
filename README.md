@@ -9,9 +9,9 @@ Une sélection d'outils, de banques de ressources et d'inspirations pour les ét
 - Recherche plein texte (nom, description, catégorie, type), raccourci <kbd>/</kbd>
 - Filtres combinables : catégorie, tarif, langue du site, type de ressource
 - Filtres, recherche et tri enregistrés dans l'URL : une recherche se partage par lien
-- Favoris enregistrés dans le navigateur (sans compte)
-- Tri par catégorie, alphabétique ou par date d'ajout ; affichage en cartes ou compact
-- Thème clair / sombre
+- Vues « Toutes », « Favoris » (enregistrés dans le navigateur, sans compte) et « Nouveautés »
+- Tri par catégorie, alphabétique ou par date d'ajout ; affichage en cartes ou en liste
+- Thème sombre par défaut, thème clair disponible (même système visuel que le projet To-Do List)
 - Bouton « Proposer un lien » qui ouvre un formulaire d'issue GitHub
 
 ## Développement
@@ -70,7 +70,7 @@ scripts/check-data.mjs    Validation des données
 
 ## Tech
 
-[Astro](https://astro.build/) · TypeScript · CSS · GitHub Pages
+[Astro](https://astro.build/) · TypeScript · CSS · IBM Plex Mono · GitHub Pages
 
 ## Licence
 
