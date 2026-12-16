@@ -147,6 +147,7 @@
 
     { "id": "sacha-g", "name": "Sacha G. – Photographe", "url": "https://sites.google.com/view/sacha-photographe/", "description": "Portfolio photo d'un étudiant MMI.", "category": "portfolios-mmi", "tags": ["portfolio"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-09-03" },
     { "id": "maxime-mandin", "name": "Maxime Mandin", "url": "https://mandinmaxime.vercel.app/", "description": "Portfolio d'un étudiant MMI.", "category": "portfolios-mmi", "tags": ["portfolio"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-09-03" },
-    { "id": "eliot-chataigner", "name": "Eliot Chataigner", "url": "https://eliotchataigner.fr/", "description": "Portfolio d'un étudiant MMI.", "category": "portfolios-mmi", "tags": ["portfolio"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-09-03" }
+    { "id": "eliot-chataigner", "name": "Eliot Chataigner", "url": "https://eliotchataigner.fr/", "description": "Portfolio d'un étudiant MMI.", "category": "portfolios-mmi", "tags": ["portfolio"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-09-03" },
+    { "id": "portfolio-de-sacha-guitter", "name": "Portfolio de Sacha Guitter", "url": "https://sachaguitter.fr/", "description": "Portfolio officiel de Sacha GUITTER, photographe et étudiant en BUT MMI. Photographie animalière, portrait, événementiel et design éditorial.", "category": "portfolios-mmi", "tags": ["portfolio"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-12-16" }
   ]
 }
