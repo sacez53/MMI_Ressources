@@ -6,12 +6,14 @@ Une sélection d'outils, de banques de ressources et d'inspirations pour les ét
 
 ## Fonctionnalités
 
+- Pensé pour les débutants : message d'accueil en 3 étapes, raccourcis « Je veux… » (trouver une police, choisir des couleurs…), exemples de recherche, vocabulaire simple
+- Page « Guide et lexique » : comment utiliser le site, signification des prix, licences, open source, mockup…
 - Recherche plein texte (nom, description, catégorie, type), raccourci <kbd>/</kbd>
 - Filtres combinables : catégorie, tarif, langue du site, type de ressource
 - Filtres, recherche et tri enregistrés dans l'URL : une recherche se partage par lien
 - Vues « Toutes », « Favoris » (enregistrés dans le navigateur, sans compte) et « Nouveautés »
 - Tri par catégorie, alphabétique ou par date d'ajout ; affichage en cartes ou en liste
-- Thème sombre par défaut, thème clair disponible (même système visuel que le projet To-Do List)
+- Thème clair ou sombre selon l'appareil, modifiable (même système visuel que le projet To-Do List)
 - Bouton « Proposer un lien » qui ouvre un formulaire d'issue GitHub
 
 ## Développement
@@ -61,7 +63,7 @@ src/
   lib/data.ts             Types et fonctions utilitaires
   layouts/Base.astro      En-tête, pied de page, métadonnées
   components/             Carte de ressource, icônes
-  pages/                  Accueil, À propos, 404
+  pages/                  Accueil, Guide, À propos, 404
   scripts/explorer.ts     Recherche, filtres, favoris (côté navigateur)
   styles/global.css       Styles et thèmes
 public/                   Favicon et image de partage

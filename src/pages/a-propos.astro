@@ -1,11 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
-import { categories, PROPOSE_URL, REPO_URL, resources } from "../lib/data";
+import { categories, PROPOSE_URL, REPO_URL, resources, withBase } from "../lib/data";
 
 const free = resources.filter((r) => r.pricing === "gratuit").length;
 ---
 
-<Base title="À propos" description="Pourquoi MMI Ressources existe, comment il est fait et comment proposer un lien.">
+<Base title="À propos" current="about" description="Pourquoi MMI Ressources existe, comment il est fait et comment proposer un lien.">
   <main class="prose" id="contenu">
     <p class="eyebrow">Le projet</p>
     <h1>À propos</h1>
@@ -27,6 +27,8 @@ const free = resources.filter((r) => r.pricing === "gratuit").length;
       <li>Cliquez sur l'étoile d'une ressource pour l'ajouter à vos favoris. Ils restent enregistrés dans votre navigateur, sans compte.</li>
       <li>Passez de l'affichage en cartes à l'affichage en liste avec le sélecteur au-dessus des résultats.</li>
     </ul>
+
+    <p>Vous découvrez ces outils ? Le <a href={withBase("guide/")}>guide et lexique</a> explique les mots utilisés (gratuit en partie, licence, open source…).</p>
 
     <h2>Proposer une ressource</h2>
     <p>

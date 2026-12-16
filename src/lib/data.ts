@@ -49,3 +49,29 @@ export const PROPOSE_URL = `${REPO_URL}/issues/new?template=proposer-une-ressour
 /** Préfixe un chemin interne avec la base du site (/MMI_Ressources). */
 export const withBase = (path = "") =>
   `${import.meta.env.BASE_URL.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;
+
+/** Raccourcis « Je veux… » : un besoin concret mène à une ou plusieurs catégories. */
+export const needs: { label: string; categories: string[] }[] = [
+  { label: "Trouver une police d'écriture", categories: ["typographie"] },
+  { label: "Choisir des couleurs", categories: ["couleurs"] },
+  { label: "Des photos ou vidéos gratuites", categories: ["images"] },
+  { label: "Des icônes ou illustrations", categories: ["icones"] },
+  { label: "Trouver de l'inspiration", categories: ["inspiration", "tendances"] },
+  { label: "Présenter mon projet (mockup)", categories: ["mockups"] },
+  { label: "Créer une identité visuelle", categories: ["chartes-graphiques", "couleurs", "typographie"] },
+  { label: "Maquetter un site ou une appli", categories: ["ui-ux"] },
+  { label: "Apprendre à coder", categories: ["apprendre", "dev-web"] },
+  { label: "Monter une vidéo, faire du son", categories: ["audiovisuel"] },
+  { label: "Faire de la 3D ou de l'animation", categories: ["motion-3d"] },
+  { label: "Rendre mon site accessible", categories: ["accessibilite"] },
+];
+
+/** Explication simple de chaque tarif. */
+export const pricingHelp: Record<string, string> = {
+  gratuit: "entièrement gratuit",
+  freemium: "version de base gratuite, options payantes",
+  payant: "abonnement ou achat nécessaire",
+};
+
+/** Mots à essayer dans la recherche. */
+export const searchExamples = ["police", "palette", "photo", "icône", "mockup", "animation", "vidéo", "contraste"];

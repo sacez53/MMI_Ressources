@@ -5,6 +5,7 @@ import {
   hostname,
   isNew,
   normalize,
+  pricingHelp,
   pricingLabels,
   tagLabels,
   type Resource,
@@ -19,8 +20,9 @@ const { resource: r, order } = Astro.props;
 const host = hostname(r.url);
 const tags = r.tags.map((t) => tagLabels[t] ?? t);
 const fresh = isNew(r.addedAt);
+const langLabel = r.lang === "fr" ? "En français" : "En anglais";
 const searchText = normalize(
-  [r.name, r.description, host, categoryLabel(r.category), ...tags, pricingLabels[r.pricing]].join(" "),
+  [r.name, r.description, host, categoryLabel(r.category), ...tags, pricingLabels[r.pricing], langLabel].join(" "),
 );
 ---
 
@@ -37,10 +39,6 @@ const searchText = normalize(
   data-new={fresh ? "1" : undefined}
   data-search={searchText}
 >
-  <button class="fav-btn" type="button" aria-pressed="false" aria-label={`Ajouter ${r.name} aux favoris`} data-fav={r.id}>
-    <Icon name="star" size={16} />
-  </button>
-
   <span class="favicon" aria-hidden="true">
     <span class="favicon-letter">{r.name.charAt(0).toUpperCase()}</span>
     <img
@@ -54,22 +52,29 @@ const searchText = normalize(
     />
   </span>
 
+  <button class="fav-btn" type="button" aria-pressed="false" data-fav={r.id} data-name={r.name}>
+    <Icon name="star" size={15} />
+    <span class="fav-text">Favori</span>
+  </button>
+
   <div class="card-body">
     <h3 class="card-title">
       <a class="card-link" href={r.url} target="_blank" rel="noopener">
-        {r.name}<span class="visually-hidden"> (nouvel onglet)</span>
+        {r.name}<span class="visually-hidden"> (s'ouvre dans un nouvel onglet)</span>
       </a>
     </h3>
     <p class="card-host">{host}</p>
     <p class="card-desc">{r.description}</p>
     <div class="card-meta">
-      <span class={`badge badge-${r.pricing}`}><span class="badge-dot" aria-hidden="true"></span>{pricingLabels[r.pricing]}</span>
+      <span class={`badge badge-${r.pricing}`} title={pricingHelp[r.pricing]}>
+        <span class={`badge-dot dot-${r.pricing}`} aria-hidden="true"></span>{pricingLabels[r.pricing]}
+      </span>
+      <span>{langLabel}</span>
       {fresh && <span class="meta-new">Nouveau</span>}
-      <span title={r.lang === "fr" ? "Site en français" : "Site en anglais"}>{r.lang.toUpperCase()}</span>
       <span class="meta-cat">{categoryLabel(r.category)}</span>
       <span class="meta-tags">{tags.join(" · ")}</span>
     </div>
   </div>
 
-  <span class="card-open" aria-hidden="true">Ouvrir <Icon name="arrow-up-right" size={14} /></span>
+  <span class="card-open" aria-hidden="true">Ouvrir le site <Icon name="arrow-up-right" size={14} /></span>
 </article>

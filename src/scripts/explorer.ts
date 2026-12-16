@@ -26,7 +26,7 @@ const advanced = $<HTMLDivElement>("advanced");
 const advancedToggle = $<HTMLButtonElement>("advanced-toggle");
 const advancedCount = $<HTMLSpanElement>("advanced-count");
 const resetBtn = $<HTMLButtonElement>("reset-btn");
-const shareBtn = $<HTMLButtonElement>("share-btn");
+const needBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-need]")];
 
 const cards = [...grid.querySelectorAll<HTMLElement>(".card")];
 const headings = [...grid.querySelectorAll<HTMLElement>(".group-title")];
@@ -51,9 +51,10 @@ let favs = readFavs();
 function renderFavs() {
   for (const btn of grid.querySelectorAll<HTMLButtonElement>("[data-fav]")) {
     const on = favs.has(btn.dataset.fav!);
-    const name = btn.closest(".card")?.querySelector(".card-link")?.firstChild?.textContent ?? "";
+    const name = btn.dataset.name ?? "";
     btn.setAttribute("aria-pressed", String(on));
-    btn.setAttribute("aria-label", on ? `Retirer ${name} des favoris` : `Ajouter ${name} aux favoris`);
+    btn.setAttribute("aria-label", on ? `${name} : retirer de mes favoris` : `${name} : ajouter à mes favoris`);
+    btn.querySelector(".fav-text")!.textContent = on ? "En favori" : "Favori";
   }
   favCount.textContent = String(favs.size);
 }
@@ -133,10 +134,11 @@ function renderIntro(cats: string[]) {
   } else if (cats.length === 1) {
     const input = inputs("cat").find((i) => i.checked);
     title = catLabels[0];
-    desc = input?.closest("label")?.getAttribute("title") ?? desc;
+    desc = input?.dataset.desc ?? desc;
   } else if (cats.length > 1) {
-    title = `${cats.length} catégories`;
-    desc = catLabels.join(", ") + ".";
+    const need = needBtns.find((b) => b.getAttribute("aria-pressed") === "true");
+    title = need ? need.textContent!.trim() : `${cats.length} catégories`;
+    desc = `Catégories : ${catLabels.join(", ")}.`;
   }
   viewTitle.textContent = title;
   viewDesc.textContent = desc;
@@ -181,7 +183,7 @@ function apply() {
   empty.hidden = visible > 0;
   empty.querySelector(".empty-title")!.textContent =
     view === "favoris" && favs.size === 0
-      ? "Aucun favori pour l'instant. Cliquez sur l'étoile d'une ressource pour l'ajouter."
+      ? "Aucun favori pour l'instant. Cliquez sur « Favori » sur une ressource pour la garder ici."
       : "Aucune ressource ne correspond.";
 
   const pct = visible ? Math.round((free / visible) * 100) : 0;
@@ -189,6 +191,12 @@ function apply() {
   $("stat-free").textContent = `${free} gratuite${free > 1 ? "s" : ""}`;
   $("stat-pct").textContent = `${pct}%`;
   $("stat-bar").style.width = `${pct}%`;
+
+  // Raccourcis « besoin » actifs si leurs catégories correspondent exactement
+  const catKey = [...f.cat].sort().join(",");
+  needBtns.forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.need!.split(",").sort().join(",") === catKey && catKey !== "")),
+  );
 
   // « Toutes » n'est surligné que si aucune catégorie n'est choisie
   scopes.forEach((s) =>
@@ -240,16 +248,6 @@ advancedToggle.addEventListener("click", () => {
   advancedToggle.setAttribute("aria-expanded", String(open));
 });
 
-shareBtn.addEventListener("click", async () => {
-  const label = shareBtn.textContent;
-  try {
-    await navigator.clipboard.writeText(location.href);
-    shareBtn.textContent = "Lien copié ✓";
-  } catch {
-    shareBtn.textContent = "Copie impossible : utilisez la barre d'adresse";
-  }
-  setTimeout(() => (shareBtn.textContent = label), 2000);
-});
 
 document.addEventListener("keydown", (e) => {
   const target = e.target as HTMLElement;
@@ -262,6 +260,33 @@ document.addEventListener("keydown", (e) => {
     search.value = "";
     apply();
   }
+});
+
+// --- Raccourcis « Je veux… » et exemples de recherche --------------------
+needBtns.forEach((b) =>
+  b.addEventListener("click", () => {
+    const wanted = new Set(b.dataset.need!.split(","));
+    const alreadyOn = b.getAttribute("aria-pressed") === "true";
+    inputs("cat").forEach((i) => (i.checked = !alreadyOn && wanted.has(i.value)));
+    view = "tous";
+    apply();
+    if (!alreadyOn) $("resultats").scrollIntoView({ behavior: "smooth", block: "start" });
+  }),
+);
+
+document.querySelectorAll<HTMLButtonElement>("[data-example]").forEach((b) =>
+  b.addEventListener("click", () => {
+    search.value = b.dataset.example!;
+    apply();
+    search.focus();
+  }),
+);
+
+// --- Message d'accueil ---------------------------------------------------
+$("welcome-close").addEventListener("click", () => {
+  localStorage.setItem("mmi-accueil-vu", "1");
+  document.documentElement.classList.add("welcome-seen");
+  search.focus();
 });
 
 // --- Affichage cartes / liste --------------------------------------------

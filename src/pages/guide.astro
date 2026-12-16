@@ -1,0 +1,97 @@
+---
+import Base from "../layouts/Base.astro";
+import { pricingHelp, pricingLabels, PROPOSE_URL, withBase } from "../lib/data";
+
+const glossary: { term: string; def: string }[] = [
+  { term: "Libre de droits", def: "Une image, un son ou une police que vous pouvez utiliser sans payer à chaque utilisation. Ça ne veut pas dire « sans règles » : lisez toujours la licence." },
+  { term: "Licence", def: "Le texte qui dit ce que vous avez le droit de faire avec une ressource : usage personnel, scolaire, commercial, modification…" },
+  { term: "Usage commercial", def: "Utiliser la ressource dans un projet qui rapporte de l'argent (client, produit vendu, publicité). Certaines ressources gratuites l'interdisent." },
+  { term: "Creative Commons (CC)", def: "Famille de licences très courante. CC0 : aucune condition. CC BY : il faut citer l'auteur. NC : pas d'usage commercial. ND : pas de modification." },
+  { term: "Attribution / créditer", def: "Indiquer le nom de l'auteur et la source, par exemple « Photo : Jeanne Dupont / Unsplash », dans le projet ou son rapport." },
+  { term: "Gratuit en partie (freemium)", def: "Une version de base gratuite, avec des fonctions ou des contenus en plus qui sont payants." },
+  { term: "Libre (open source)", def: "Le code ou les fichiers sont publics et réutilisables. C'est souvent gratuit, et une communauté peut l'améliorer." },
+  { term: "Mockup", def: "Une maquette réaliste pour présenter son travail : une affiche sur un mur, un logo sur un t-shirt, un site sur un écran d'ordinateur." },
+  { term: "Moodboard", def: "Une planche d'inspiration qui rassemble images, couleurs et typos pour définir l'ambiance d'un projet." },
+  { term: "Charte graphique", def: "Le document qui fixe les règles visuelles d'une marque : logo, couleurs, polices, usages à éviter." },
+  { term: "Fonderie", def: "Un créateur ou studio qui dessine et diffuse des polices de caractères." },
+  { term: "Palette", def: "Un ensemble de couleurs choisies pour aller bien ensemble, souvent donné en codes HEX (ex. #A9D8BD)." },
+  { term: "Vectoriel (SVG, AI)", def: "Une image dessinée avec des formes mathématiques : on peut l'agrandir sans perte de qualité. Idéal pour les logos et les icônes." },
+  { term: "PSD", def: "Un fichier Photoshop. Beaucoup de mockups et d'effets de texte sont fournis dans ce format." },
+  { term: "UI / UX", def: "UI : l'interface, ce que l'on voit (boutons, écrans). UX : l'expérience, la facilité et le confort d'utilisation." },
+  { term: "Prototype", def: "Une maquette cliquable d'un site ou d'une appli, pour tester le parcours avant de coder (ex. avec Figma)." },
+  { term: "Contraste", def: "La différence de luminosité entre un texte et son fond. Un contraste suffisant rend le texte lisible par tous." },
+  { term: "Accessibilité (WCAG, RGAA)", def: "Faire en sorte qu'un site soit utilisable par tout le monde, y compris les personnes en situation de handicap. WCAG et RGAA sont les référentiels de règles." },
+  { term: "HDRI", def: "Une image panoramique utilisée en 3D pour éclairer une scène de façon réaliste." },
+];
+---
+
+<Base title="Guide et lexique" current="guide" description="Comment utiliser MMI Ressources et comprendre les mots utilisés : gratuit, licence, open source, mockup…">
+  <main class="prose" id="contenu">
+    <p class="eyebrow">Guide</p>
+    <h1>Bien utiliser le site</h1>
+    <p class="lede">
+      Pas besoin de connaître ces outils à l'avance : cette page explique comment trouver une ressource et ce que
+      veulent dire les mots que vous croiserez.
+    </p>
+
+    <nav class="toc panel" aria-label="Sommaire">
+      <p class="toc-title">Sur cette page</p>
+      <ol>
+        <li><a href="#trouver">Trouver une ressource</a></li>
+        <li><a href="#etiquettes">Comprendre les étiquettes</a></li>
+        <li><a href="#regles">Utiliser une ressource sans souci</a></li>
+        <li><a href="#lexique">Lexique</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="trouver">1. Trouver une ressource</h2>
+    <ul>
+      <li><strong>Par besoin :</strong> sur la <a href={withBase()}>page d'accueil</a>, cliquez sur ce que vous voulez faire (« Trouver une police d'écriture », « Choisir des couleurs »…).</li>
+      <li><strong>Par mot-clé :</strong> tapez un mot simple dans la recherche, comme « police », « photo » ou « mockup ». Raccourci : la touche <kbd>/</kbd> place le curseur dans la recherche.</li>
+      <li><strong>Par catégorie :</strong> la colonne de gauche (ou la bande qui défile sur téléphone) liste toutes les catégories. Vous pouvez en cocher plusieurs.</li>
+      <li><strong>Plus de filtres :</strong> pour n'afficher que le gratuit, les sites en français, ou un type de ressource précis.</li>
+      <li><strong>Favoris :</strong> le bouton « Favori » garde une ressource dans « Mes favoris ». Ils sont enregistrés dans ce navigateur, sans compte : ils ne suivent pas d'un ordinateur à l'autre.</li>
+      <li><strong>Partager :</strong> l'adresse de la page change avec votre recherche. Copiez-la depuis la barre d'adresse pour l'envoyer à quelqu'un.</li>
+    </ul>
+
+    <h2 id="etiquettes">2. Comprendre les étiquettes</h2>
+    <dl class="defs">
+      {
+        Object.entries(pricingLabels).map(([id, label]) => (
+          <div>
+            <dt><span class={`badge-dot dot-${id}`} aria-hidden="true"></span>{label}</dt>
+            <dd>{pricingHelp[id].charAt(0).toUpperCase() + pricingHelp[id].slice(1)}.</dd>
+          </div>
+        ))
+      }
+      <div><dt>En français / En anglais</dt><dd>La langue du site. Beaucoup d'outils sont en anglais mais restent simples à utiliser ; la traduction automatique du navigateur aide.</dd></div>
+      <div><dt>Nouveau</dt><dd>Ajouté au site il y a moins de 60 jours.</dd></div>
+    </dl>
+
+    <h2 id="regles">3. Utiliser une ressource sans souci</h2>
+    <ul>
+      <li><strong>Lisez la licence</strong> avant d'utiliser une image, une police ou un son, surtout pour un projet client ou commercial.</li>
+      <li><strong>Créditez l'auteur</strong> quand la licence le demande, et notez vos sources pour votre rapport ou votre portfolio.</li>
+      <li><strong>Méfiez-vous des polices « gratuites »</strong> : sur DaFont par exemple, beaucoup sont gratuites seulement pour un usage personnel.</li>
+      <li><strong>Téléchargez sur le site officiel</strong> du logiciel ou de la ressource, jamais depuis un site tiers inconnu.</li>
+    </ul>
+
+    <h2 id="lexique">4. Lexique</h2>
+    <dl class="defs glossary">
+      {
+        glossary.map((g) => (
+          <div>
+            <dt>{g.term}</dt>
+            <dd>{g.def}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <h2>Une question, un outil à ajouter ?</h2>
+    <p>
+      Utilisez le <a href={PROPOSE_URL} target="_blank" rel="noopener">formulaire de proposition</a> (un compte GitHub gratuit est nécessaire)
+      ou parlez-en directement à Sacha.
+    </p>
+  </main>
+</Base>

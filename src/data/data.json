@@ -20,22 +20,22 @@
     { "id": "portfolios-mmi", "label": "Portfolios MMI", "description": "Portfolios d'étudiants et d'anciens MMI." }
   ],
   "tags": {
-    "outil": "Outil en ligne",
+    "outil": "S'utilise en ligne",
     "generateur": "Générateur",
-    "banque": "Banque de ressources",
-    "galerie": "Galerie",
+    "banque": "À télécharger",
+    "galerie": "Galerie d'exemples",
     "communaute": "Communauté",
     "article": "Article",
     "video": "Vidéo",
-    "cours": "Cours",
-    "open-source": "Open source",
-    "logiciel": "Logiciel",
-    "reference": "Référence",
+    "cours": "Cours / tutoriel",
+    "open-source": "Libre (open source)",
+    "logiciel": "Logiciel à installer",
+    "reference": "Documentation",
     "portfolio": "Portfolio"
   },
   "pricing": {
     "gratuit": "Gratuit",
-    "freemium": "Freemium",
+    "freemium": "Gratuit en partie",
     "payant": "Payant"
   },
   "resources": [
