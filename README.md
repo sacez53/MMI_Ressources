@@ -29,7 +29,19 @@ npm run check    # vérifie data.json (ajouter -- --links pour tester les liens)
 
 Chaque push sur `main` lance le workflow [`deploy.yml`](.github/workflows/deploy.yml) : vérification des données, build Astro, puis publication sur GitHub Pages.
 
-## Ajouter une ressource
+## Gérer les ressources (gestionnaire)
+
+Double-cliquez sur **`gerer-ressources.bat`** (Windows, Node.js 22 ou plus). Le gestionnaire s'ouvre dans le navigateur à l'adresse `http://127.0.0.1:4920/manager/`. Il n'est accessible que depuis cet ordinateur.
+
+- **Ressources** : ajouter, modifier ou supprimer un lien, avec un formulaire guidé. Le bouton « Remplir automatiquement » lit le nom, la description et la langue sur le site. Les doublons sont signalés, et un aperçu montre la carte telle qu'elle apparaîtra. Une suppression peut être annulée juste après. Raccourcis : <kbd>/</kbd> pour chercher, <kbd>n</kbd> pour un nouveau lien.
+- **Catégories** : renommer, décrire, réordonner, ajouter. Une catégorie ne peut être supprimée que si elle est vide.
+- **Vérifier les liens** : repère les sites fermés ou déplacés en une vingtaine de secondes.
+- **Sauvegardes** : une copie de `data.json` est faite avant chaque modification. Les 60 dernières sont gardées dans `.manager/backups/`, qui n'est pas versionné. Chaque copie peut être restaurée en un clic.
+- **Mettre en ligne** : valide les données puis enregistre et envoie sur GitHub uniquement `src/data/data.json`. Le site se reconstruit tout seul.
+
+Le code est dans [`_manager/`](_manager), sans dépendance : serveur Node, interface HTML/CSS/JS. Les règles de validation sont partagées avec `npm run check` (`scripts/validate.mjs`).
+
+## Ajouter une ressource à la main
 
 Toutes les données sont dans [`src/data/data.json`](src/data/data.json). Ajoutez un objet dans `resources` :
 
@@ -67,7 +79,10 @@ src/
   scripts/explorer.ts     Recherche, filtres, favoris (côté navigateur)
   styles/global.css       Styles et thèmes
 public/                   Favicon et image de partage
-scripts/check-data.mjs    Validation des données
+scripts/check-data.mjs    Validation des données (npm run check)
+scripts/validate.mjs      Règles de validation partagées
+_manager/                 Gestionnaire local (serveur, interface)
+gerer-ressources.bat      Lanceur du gestionnaire
 ```
 
 ## Tech

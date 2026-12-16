@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Gestionnaire · MMI Ressources</title>
+  <link rel="icon" href="/manager/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/manager/style.css">
+  <script src="/manager/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Aller au contenu</a>
+
+  <header class="topbar">
+    <a class="brand" href="#/ressources"><span class="brand-mark" aria-hidden="true">M</span>MMI Ressources <span class="brand-sub">gestionnaire</span></a>
+    <p class="connection"><span class="dot-ok" aria-hidden="true"></span><span id="connection">Sur cet ordinateur</span></p>
+    <div class="topbar-actions">
+      <a class="btn ghost" href="https://sacez53.github.io/MMI_Ressources/" target="_blank" rel="noopener">Voir le site ↗</a>
+      <button type="button" class="btn ghost" data-action="theme" id="theme-btn">Thème clair</button>
+      <button type="button" class="btn primary" data-action="publish-open">Mettre en ligne <span id="pending-badge" class="pill" hidden></span></button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav aria-label="Sections du gestionnaire">
+        <p class="eyebrow">Contenu</p>
+        <a href="#/ressources" data-nav="ressources">Ressources <span id="count-resources" class="count"></span></a>
+        <a href="#/categories" data-nav="categories">Catégories <span id="count-categories" class="count"></span></a>
+        <p class="eyebrow">Entretien</p>
+        <a href="#/liens" data-nav="liens">Vérifier les liens</a>
+        <a href="#/sauvegardes" data-nav="sauvegardes">Sauvegardes</a>
+      </nav>
+      <button type="button" class="btn ghost stop" data-action="stop">Arrêter le gestionnaire</button>
+    </aside>
+
+    <main id="workspace" tabindex="-1">
+      <p class="loading">Chargement…</p>
+    </main>
+  </div>
+
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div id="modal-content"></div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
