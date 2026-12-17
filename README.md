@@ -43,6 +43,10 @@ Double-cliquez sur **`gerer-ressources.bat`** (Windows, Node.js 22 ou plus). Le 
 
 Le code est dans [`_manager/`](_manager), sans dépendance : serveur Node, interface HTML/CSS/JS. Les règles de validation sont partagées avec `npm run check` (`scripts/validate.mjs`).
 
+## Vérification automatique des liens
+
+Chaque lundi, le workflow [`verifier-liens.yml`](.github/workflows/verifier-liens.yml) teste tous les liens (les erreurs sont revérifiées une minute plus tard pour écarter les pannes passagères). S'il en trouve qui ne répondent plus, il ouvre un ticket « Liens cassés » (étiquette `lien-cassé`), le met à jour les semaines suivantes et le ferme tout seul quand tout répond. On peut aussi le lancer à la main depuis l'onglet **Actions** de GitHub, ou en local : `node scripts/check-links.mjs`.
+
 ## Ajouter une ressource à la main
 
 Toutes les données sont dans [`src/data/data.json`](src/data/data.json). Ajoutez un objet dans `resources` :
@@ -83,6 +87,7 @@ src/
 public/                   Favicon et image de partage
 scripts/check-data.mjs    Validation des données (npm run check)
 scripts/validate.mjs      Règles de validation partagées
+scripts/check-links.mjs   Vérification des liens (rapport Markdown)
 _manager/                 Gestionnaire local (serveur, interface)
 gerer-ressources.bat      Lanceur du gestionnaire
 ```

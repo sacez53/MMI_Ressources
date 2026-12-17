@@ -1,0 +1,49 @@
+# Vérifie chaque lundi que les liens du site répondent.
+# Ouvre (ou met à jour) un ticket « Liens cassés » s'il y a des erreurs, le ferme quand tout répond.
+name: Vérifier les liens
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # chaque lundi à 6 h UTC (7 h ou 8 h à Paris)
+  workflow_dispatch: # bouton « Run workflow » dans l'onglet Actions
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: verifier-liens
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Tester les liens
+        id: check
+        run: node scripts/check-links.mjs --report rapport.md
+
+      - name: Ouvrir, mettre à jour ou fermer le ticket
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BROKEN: ${{ steps.check.outputs.broken }}
+        run: |
+          LABEL="lien-cassé"
+          gh label create "$LABEL" --color d73a4a --description "Lien du site qui ne répond plus" --force
+          ISSUE=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number')
+          if [ "$BROKEN" -gt 0 ]; then
+            TITLE="Liens cassés : $BROKEN site(s) ne répondent plus"
+            if [ -n "$ISSUE" ]; then
+              gh issue edit "$ISSUE" --title "$TITLE" --body-file rapport.md
+            else
+              gh issue create --title "$TITLE" --label "$LABEL" --body-file rapport.md
+            fi
+          elif [ -n "$ISSUE" ]; then
+            gh issue close "$ISSUE" --comment "Tous les liens répondent à nouveau." --reason completed
+          fi
