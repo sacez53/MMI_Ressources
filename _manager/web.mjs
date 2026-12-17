@@ -21,44 +21,10 @@ function meta(html, key) {
 }
 
 /** Raccourcit un texte sans couper un mot. */
-export function shorten(text, max) {
+function shorten(text, max) {
   if (text.length <= max) return text;
   const cut = text.slice(0, max - 1);
   return cut.slice(0, cut.lastIndexOf(" ") > max / 2 ? cut.lastIndexOf(" ") : undefined).replace(/[\s,;:.]+$/, "") + "…";
-}
-
-async function askTranslation(text, source) {
-  const url = new URL("https://api.mymemory.translated.net/get");
-  url.searchParams.set("q", text);
-  url.searchParams.set("langpair", `${source}|fr`);
-  const response = await fetch(url, { signal: AbortSignal.timeout(8_000) });
-  return response.json();
-}
-
-/**
- * Traduit un texte en français avec MyMemory (gratuit, sans clé, quota journalier).
- * Renvoie { text, status } : « translated », « french » (déjà en français) ou « failed » (texte d'origine conservé).
- */
-export async function translateToFrench(text, pageLang = "") {
-  if (!text) return { text, status: "french" };
-  // MyMemory refuse les textes de plus de 500 octets.
-  let query = text;
-  while (Buffer.byteLength(query) > 500) query = shorten(query, query.length - 20);
-  try {
-    // La langue est d'abord détectée sur le texte : celle déclarée par la page est parfois fausse.
-    let data = await askTranslation(query, "Autodetect");
-    if (/DISTINCT LANGUAGES/i.test(data.responseDetails ?? "") || data.responseData?.detectedLanguage === "fr") return { text, status: "french" };
-    if (!data.responseData?.translatedText) {
-      const source = data.responseData?.detectedLanguage || pageLang;
-      if (source && source !== "fr") data = await askTranslation(query, source);
-    }
-    const translated = data.responseData?.translatedText;
-    // Quota dépassé ou erreur : le service met son message d'avertissement à la place de la traduction.
-    if (Number(data.responseStatus) !== 200 || data.quotaFinished || !translated || /^MYMEMORY WARNING/i.test(translated)) return { text, status: "failed" };
-    return { text: decode(translated), status: "translated" };
-  } catch {
-    return { text, status: "failed" };
-  }
 }
 
 function checkUrl(raw) {
@@ -102,17 +68,7 @@ export async function fetchInfo(raw) {
   const description = meta(html, "description") || meta(html, "og:description");
   const lang = (html.match(/<html[^>]*\slang=["']?([a-z]{2})/i)?.[1] ?? "").toLowerCase();
   const name = siteName || title.split(/\s[|–—·-]\s|:\s/)[0].trim();
-  const original = shorten(description, 300);
-  const translation = await translateToFrench(original, lang);
-  return {
-    url: response.url || url,
-    name: name.slice(0, 80),
-    title,
-    description: shorten(translation.text, 220),
-    original,
-    translation: translation.status,
-    lang: lang === "fr" ? "fr" : lang ? "en" : "",
-  };
+  return { url: response.url || url, name: name.slice(0, 80), title, description: shorten(description, 220), lang: lang === "fr" ? "fr" : lang ? "en" : "" };
 }
 
 /** Vérifie une liste de liens (8 à la fois). */
