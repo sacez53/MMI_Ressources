@@ -267,7 +267,7 @@ function resourceForm(r) {
             <button type="button" class="btn" data-action="fetch-info">${icon('wand')} Remplir automatiquement</button>
           </div>
           <small id="dup-warning" class="status-warn" role="alert" hidden></small>
-          <small id="fetch-hint">Collez le lien puis cliquez sur « Remplir automatiquement » pour récupérer le nom et la description.</small>
+          <small id="fetch-hint">Collez le lien puis cliquez sur « Remplir automatiquement » pour récupérer le nom et la description, traduite en français si besoin.</small>
         </label>
         <label class="field"><span>Nom</span>
           <input class="input" name="name" required maxlength="80" value="${esc(r.name)}" ${editing ? 'autofocus' : ''}></label>
@@ -377,17 +377,24 @@ async function fetchInfo() {
   const hint = $('#fetch-hint');
   if (!form.url.value.trim()) { form.url.focus(); return showFormError('Collez d\'abord l\'adresse du site.'); }
   button.disabled = true;
-  hint.textContent = 'Lecture du site…';
+  hint.textContent = 'Lecture du site et traduction…';
   try {
     const info = await api('POST', '/api/fetch-info', { url: form.url.value });
     form.url.value = info.url;
     form.url.dispatchEvent(new Event('blur'));
     const filled = [];
+    let advice = '';
     if (info.name && !form.name.value.trim()) { form.name.value = info.name; filled.push('le nom'); }
-    if (info.description && !form.description.value.trim()) { form.description.value = info.description.slice(0, 220); filled.push('la description'); }
+    if (info.description && !form.description.value.trim()) {
+      form.description.value = info.description.slice(0, 220);
+      filled.push(info.translation === 'translated' ? 'la description (traduite en français)' : 'la description');
+      advice = info.translation === 'translated' ? `Traduction automatique à relire. Texte d'origine : « ${esc(info.original)} »`
+        : info.translation === 'failed' ? '<span class="status-warn">La traduction n\'a pas fonctionné : la description est dans la langue du site, à traduire à la main.</span>'
+        : 'Relisez la description : celle du site est souvent publicitaire.';
+    }
     if (info.lang) { form.querySelector(`input[name="lang"][value="${info.lang}"]`).checked = true; filled.push('la langue'); }
     hint.innerHTML = filled.length
-      ? `<span class="status-ok">Rempli : ${filled.join(', ')}.</span> Relisez la description : celle du site est souvent publicitaire ou en anglais.`
+      ? `<span class="status-ok">Rempli : ${filled.join(', ')}.</span> ${advice}`
       : 'Le site ne donne pas d\'informations exploitables (ou les champs sont déjà remplis).';
     form.dispatchEvent(new Event('input'));
   } catch (error) {
