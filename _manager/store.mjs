@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { dataWarnings, LANGS, serializeData, validateData } from "../scripts/validate.mjs";
+import { dataWarnings, incompleteReasons, LANGS, serializeData, validateData } from "../scripts/validate.mjs";
 
 export const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DATA_FILE = "src/data/data.json";
@@ -46,7 +46,12 @@ export function createStore(root = projectRoot) {
 
   function get() {
     const { data, revision } = readRaw();
-    return { ...data, revision, warnings: dataWarnings(data) };
+    const incomplete = {};
+    for (const r of data.resources) {
+      const reasons = incompleteReasons(r);
+      if (reasons.length) incomplete[r.id] = reasons;
+    }
+    return { ...data, revision, warnings: dataWarnings(data), incomplete };
   }
 
   function backup(text, label) {

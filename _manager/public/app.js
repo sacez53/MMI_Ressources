@@ -32,6 +32,7 @@ const state = {
   category: 'all',
   sort: 'category',
   links: null,
+  onlyIncomplete: false,
   linksRunning: false,
   publish: null,
 };
@@ -174,11 +175,13 @@ document.addEventListener('error', (e) => {
 }, true);
 
 /* --- Vue : ressources --------------------------------------------------- */
+const incompleteCount = () => Object.keys(state.data.incomplete ?? {}).length;
 function filteredResources() {
   const q = normalize(state.search.trim());
   const order = new Map(state.data.categories.map((c, i) => [c.id, i]));
   let list = state.data.resources.filter((r) =>
     (state.category === 'all' || r.category === state.category) &&
+    (!state.onlyIncomplete || state.data.incomplete?.[r.id]) &&
     (!q || normalize(`${r.name} ${r.description} ${r.url} ${categoryLabel(r.category)} ${r.tags.join(' ')}`).includes(q)));
   const sorters = {
     category: (a, b) => order.get(a.category) - order.get(b.category) || a.name.localeCompare(b.name, 'fr'),
@@ -199,6 +202,8 @@ function renderResources() {
       <button type="button" class="btn primary" data-action="new">${icon('plus')} Ajouter un lien</button>
     </div>
     ${d.warnings.map((w) => `<p class="notice warn">${esc(w)}</p>`).join('')}
+    ${incompleteCount() ? `<div class="notice warn notice-row"><span><strong>${plural(incompleteCount(), 'fiche à compléter', 'fiches à compléter')}</strong> : type de ressource manquant, description à rédiger ou en anglais.</span>
+      <button type="button" class="btn small" data-action="toggle-incomplete" aria-pressed="${state.onlyIncomplete}">${state.onlyIncomplete ? 'Afficher toutes les fiches' : 'Afficher seulement celles-ci'}</button></div>` : ''}
     <div class="toolbar">
       <label class="search"><span class="sr-only">Rechercher une ressource</span>${icon('search')}
         <input class="input" type="search" id="search" placeholder="Rechercher par nom, description, lien…  ( / )" value="${esc(state.search)}"></label>
@@ -236,7 +241,7 @@ function renderTable() {
       <thead><tr><th>Ressource</th><th class="hide-sm">Catégorie</th><th class="hide-sm">Prix</th><th class="hide-sm">Langue</th><th><span class="sr-only">Actions</span></th></tr></thead>
       <tbody>${list.map((r) => `
         <tr>
-          <td class="cell-main"><div class="res-name">${favicon(r)}<div class="min0"><strong>${esc(r.name)}</strong>${isNew(r.addedAt) ? '<span class="tag-new">nouveau</span>' : ''}<small title="${esc(r.description)}">${esc(r.description)}</small></div></div></td>
+          <td class="cell-main"><div class="res-name">${favicon(r)}<div class="min0"><strong>${esc(r.name)}</strong>${isNew(r.addedAt) ? '<span class="tag-new">nouveau</span>' : ''}<small title="${esc(r.description)}">${esc(r.description)}</small>${state.data.incomplete?.[r.id] ? `<small class="status-warn">À compléter : ${esc(state.data.incomplete[r.id].join(', ').toLowerCase())}</small>` : ''}</div></div></td>
           <td class="res-cat hide-sm">${esc(categoryLabel(r.category))}</td>
           <td class="hide-sm"><span class="price ${esc(r.pricing)}">${esc(state.data.pricing[r.pricing])}</span></td>
           <td class="hide-sm"><span class="lang">${r.lang.toUpperCase()}</span></td>
@@ -589,7 +594,7 @@ const actions = {
   delete: (el) => deleteResource(el.dataset.id),
   close: () => closeModal(),
   'fetch-info': fetchInfo,
-  'clear-filters': () => { state.search = ''; state.category = 'all'; renderResources(); },
+  'clear-filters': () => { state.search = ''; state.category = 'all'; state.onlyIncomplete = false; renderResources(); },
   'cat-add': () => { categoryDraft.push({ id: '', label: '', description: '' }); renderCategories(); $$('#cat-form input[data-key="label"]').at(-1).focus(); },
   'cat-remove': (el) => { categoryDraft.splice(Number(el.dataset.index), 1); renderCategories(); },
   'cat-up': (el) => moveCategory(Number(el.dataset.index), -1),

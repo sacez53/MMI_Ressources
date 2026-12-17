@@ -34,6 +34,7 @@ Chaque push sur `main` lance le workflow [`deploy.yml`](.github/workflows/deploy
 Double-cliquez sur **`gerer-ressources.bat`** (Windows, Node.js 22 ou plus). Le gestionnaire s'ouvre dans le navigateur à l'adresse `http://127.0.0.1:4920/manager/`. Il n'est accessible que depuis cet ordinateur.
 
 - **Ressources** : ajouter, modifier ou supprimer un lien, avec un formulaire guidé. Le bouton « Remplir automatiquement » lit le nom, la description et la langue sur le site. Les doublons sont signalés, et un aperçu montre la carte telle qu'elle apparaîtra. Une suppression peut être annulée juste après. Raccourcis : <kbd>/</kbd> pour chercher, <kbd>n</kbd> pour un nouveau lien.
+- **Fiches à compléter** : les liens sans type de ressource, avec une description trop courte (« A completer »…) ou en anglais sont signalés en haut de la liste et peuvent être affichés seuls.
 - **Catégories** : renommer, décrire, réordonner, ajouter. Une catégorie ne peut être supprimée que si elle est vide.
 - **Vérifier les liens** : repère les sites fermés ou déplacés en une vingtaine de secondes.
 - **Sauvegardes** : une copie de `data.json` est faite avant chaque modification. Les 60 dernières sont gardées dans `.manager/backups/`, qui n'est pas versionné. Chaque copie peut être restaurée en un clic.

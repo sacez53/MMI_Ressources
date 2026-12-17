@@ -86,3 +86,25 @@ export function serializeData(data) {
     "",
   ].join("\n");
 }
+
+const EN_WORDS = new Set("the and for of your with to is are you an on from by in this that best our we it its".split(" "));
+const FR_WORDS = new Set("le la les des de du et pour un une en sur avec est qui au aux dans ce ces par son sa ses".split(" "));
+
+/**
+ * Raisons pour lesquelles une fiche mérite d'être complétée (tableau vide si elle est complète).
+ * Ces points n'empêchent pas la publication.
+ */
+export function incompleteReasons(r) {
+  const reasons = [];
+  const description = String(r.description ?? "").trim();
+  if (!r.tags?.length) reasons.push("Aucun type de ressource");
+  if (description.length < 20 || /^(?:[aà] compl[eé]ter|todo|tbd|lorem|xxx|\?+)/i.test(description)) {
+    reasons.push("Description à rédiger");
+  } else {
+    const words = description.toLowerCase().match(/[a-zà-ÿ']+/g) ?? [];
+    const en = words.filter((w) => EN_WORDS.has(w)).length;
+    const fr = words.filter((w) => FR_WORDS.has(w)).length;
+    if (en >= 2 && en > fr) reasons.push("Description en anglais");
+  }
+  return reasons;
+}
