@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createStore, projectRoot, UserError } from "./store.mjs";
 import { checkLinks, fetchInfo } from "./web.mjs";
 import { publish, publishStatus } from "./publish.mjs";
+import { closeProposal, listProposals } from "./github.mjs";
 import { validateData } from "../scripts/validate.mjs";
 
 export const APP_ID = "mmi-ressources-manager";
@@ -69,6 +70,7 @@ export async function startServer({ root = projectRoot, port = 4920 } = {}) {
           if (route === "/api/data") return send(200, store.get());
           if (route === "/api/backups") return send(200, store.listBackups());
           if (route === "/api/publish") return send(200, await publishStatus(store.root));
+          if (route === "/api/proposals") return send(200, await listProposals(store.root, store.get().categories));
           throw new UserError("Action introuvable.", 404);
         }
         if (!["POST", "PUT", "DELETE"].includes(request.method)) throw new UserError("Méthode refusée.", 405);
@@ -86,6 +88,9 @@ export async function startServer({ root = projectRoot, port = 4920 } = {}) {
         }
         if (route === "/api/categories" && request.method === "PUT") return send(200, store.saveCategories(input.categories, input.revision));
         if (route === "/api/restore" && request.method === "POST") return send(200, store.restore(input.id, input.revision));
+        if (route.startsWith("/api/proposals/") && route.endsWith("/close") && request.method === "POST") {
+          return send(200, await closeProposal(store.root, route.split("/")[3], input.decision, input.message));
+        }
         if (route === "/api/fetch-info" && request.method === "POST") return send(200, await fetchInfo(input.url));
         if (route === "/api/check-links" && request.method === "POST") {
           const all = store.get().resources;

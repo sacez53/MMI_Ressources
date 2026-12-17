@@ -32,6 +32,8 @@ const state = {
   category: 'all',
   sort: 'category',
   links: null,
+  proposals: null,
+  proposalsError: '',
   onlyIncomplete: false,
   linksRunning: false,
   publish: null,
@@ -155,7 +157,7 @@ function confirmDialog({ title, text, confirm = 'Confirmer', danger = false }) {
 }
 
 /* --- Navigation --------------------------------------------------------- */
-const routes = { ressources: renderResources, categories: renderCategories, liens: renderLinks, sauvegardes: renderBackups };
+const routes = { ressources: renderResources, propositions: renderProposals, categories: renderCategories, liens: renderLinks, sauvegardes: renderBackups };
 function currentRoute() { const r = location.hash.replace(/^#\//, '').split('?')[0]; return routes[r] ? r : 'ressources'; }
 function render() {
   const route = currentRoute();
@@ -256,16 +258,17 @@ function renderTable() {
 }
 
 /* --- Formulaire d'une ressource ----------------------------------------- */
-function resourceForm(r) {
+function resourceForm(r, draft) {
   const d = state.data;
   const editing = !!r;
-  r = r || { name: '', url: '', description: '', category: state.category !== 'all' ? state.category : '', tags: [], pricing: 'gratuit', lang: 'fr', addedAt: today() };
+  r = r || draft || { name: '', url: '', description: '', category: state.category !== 'all' ? state.category : '', tags: [], pricing: 'gratuit', lang: 'fr', addedAt: today() };
   return `
     <form id="res-form" novalidate>
-      <div class="dialog-head"><h2 id="modal-title">${editing ? `Modifier « ${esc(r.name)} »` : 'Ajouter un lien'}</h2>
+      <div class="dialog-head"><h2 id="modal-title">${editing ? `Modifier « ${esc(r.name)} »` : draft?.proposal ? `Accepter la proposition n° ${draft.proposal.number}` : 'Ajouter un lien'}</h2>
         <button type="button" class="btn ghost small" data-action="close" aria-label="Fermer">${icon('x')}</button></div>
       <div class="dialog-body">
         <p class="form-error" id="form-error" role="alert" hidden></p>
+        ${draft?.proposal ? `<p class="notice">Proposé par <strong>${esc(draft.proposal.author || 'un visiteur')}</strong>. Relisez et complétez la fiche : à l'enregistrement, la proposition sera fermée sur GitHub avec un message de remerciement.</p>` : ''}
         <label class="field"><span>Adresse du site</span>
           <div class="url-row">
             <input class="input" name="url" type="url" inputmode="url" required placeholder="https://…" value="${esc(r.url)}" ${editing ? '' : 'autofocus'}>
@@ -304,7 +307,7 @@ function resourceForm(r) {
       <div class="dialog-foot">
         ${editing ? `<button type="button" class="btn danger spacer" data-action="delete" data-id="${esc(r.id)}">${icon('trash')} Supprimer</button>` : ''}
         <button type="button" class="btn ghost" data-action="close">Annuler</button>
-        <button type="submit" class="btn primary">${editing ? 'Enregistrer' : 'Ajouter'}</button>
+        <button type="submit" class="btn primary">${editing ? 'Enregistrer' : draft?.proposal ? 'Ajouter et fermer la proposition' : 'Ajouter'}</button>
       </div>
     </form>`;
 }
@@ -317,18 +320,18 @@ function readForm(form) {
   };
 }
 
-function openResource(id) {
+function openResource(id, draft) {
   const resource = id ? state.data.resources.find((r) => r.id === id) : null;
   let initial;
-  openModal(resourceForm(resource), {
+  openModal(resourceForm(resource, draft), {
     guard: async () => JSON.stringify(readForm($('#res-form'))) === initial ||
       confirmDialog({ title: 'Abandonner les modifications ?', text: 'Ce que vous avez saisi dans ce formulaire ne sera pas enregistré.', confirm: 'Abandonner', danger: true }),
   });
-  bindResourceForm(resource);
+  bindResourceForm(resource, draft?.proposal);
   initial = JSON.stringify(readForm($('#res-form')));
 }
 
-function bindResourceForm(resource) {
+function bindResourceForm(resource, proposal) {
   const form = $('#res-form');
   const update = () => {
     const v = readForm(form);
@@ -362,6 +365,7 @@ function bindResourceForm(resource) {
       await closeModal(true);
       applyResult(result);
       toast(resource ? `« ${result.result.name} » est modifié.` : `« ${result.result.name} » est ajouté.`);
+      if (proposal) await finishProposal(proposal.number, 'accepted', `Merci pour la proposition ! « ${result.result.name} » a été ajouté à MMI Ressources ; il apparaîtra sur le site à la prochaine mise à jour.`);
     } catch (error) {
       submit.disabled = false;
       showFormError(error.message);
@@ -587,6 +591,112 @@ async function publish() {
   }
 }
 
+/* --- Vue : propositions ------------------------------------------------- */
+async function loadProposals(force = false) {
+  if (state.proposals && !force) return;
+  state.proposalsError = '';
+  if (currentRoute() === 'propositions') workspace.innerHTML = '<p class="loading">Lecture des propositions sur GitHub…</p>';
+  try { state.proposals = await api('GET', '/api/proposals'); }
+  catch (error) { state.proposals = null; state.proposalsError = error.message; }
+  $('#count-proposals').textContent = state.proposals?.length || '';
+  if (currentRoute() === 'propositions') renderProposals();
+}
+
+function renderProposals() {
+  if (!state.proposals && !state.proposalsError) { loadProposals(); return; }
+  const list = state.proposals ?? [];
+  workspace.innerHTML = `
+    <div class="page-head">
+      <div><h1>Propositions</h1>
+        <p>Liens proposés par les étudiants avec le bouton « Proposer un lien » du site (issues GitHub). Acceptez-les pour pré-remplir le formulaire, ou refusez-les avec un mot d'explication.</p></div>
+      <button type="button" class="btn" data-action="proposals-reload">Actualiser</button>
+    </div>
+    ${state.proposalsError ? `<p class="notice error">${esc(state.proposalsError)}</p>` : ''}
+    ${!state.proposalsError && !list.length ? '<div class="panel empty">Aucune proposition en attente.</div>' : ''}
+    <div class="proposals">${list.map((p) => {
+      const dup = p.link && state.data.resources.find((r) => linkKey(r.url) === linkKey(p.link));
+      return `<article class="panel proposal">
+        <div class="proposal-head">
+          <div class="res-name">${p.link ? favicon({ url: p.link, name: p.name }) : '<span class="fallback">?</span>'}<div class="min0">
+            <strong>${esc(p.name)}</strong><small>${esc(p.link || 'Lien non renseigné')}</small></div></div>
+          <a class="btn ghost small" href="${esc(p.url)}" target="_blank" rel="noopener">n° ${p.number} sur GitHub ${icon('external')}</a>
+        </div>
+        ${p.description ? `<p class="proposal-text">${esc(p.description)}</p>` : ''}
+        ${p.raw ? `<pre class="proposal-raw">${esc(p.raw)}</pre>` : ''}
+        <p class="hint">Catégorie : ${esc(p.categoryLabel || '—')} · Prix : ${esc(p.pricingLabel || '—')} · par ${esc(p.author || '?')}, le ${esc(new Date(p.createdAt).toLocaleDateString('fr-FR'))}</p>
+        ${dup ? `<p class="status-warn">Ce site est déjà dans la liste : « ${esc(dup.name)} ».</p>` : ''}
+        <div class="row-actions">
+          <button type="button" class="btn ghost" data-action="proposal-refuse" data-number="${p.number}">Refuser…</button>
+          <button type="button" class="btn primary" data-action="proposal-accept" data-number="${p.number}" ${dup ? 'disabled' : ''}>Accepter…</button>
+        </div>
+      </article>`;
+    }).join('')}</div>`;
+}
+
+function acceptProposal(number) {
+  const p = state.proposals.find((x) => x.number === number);
+  let url = p.link;
+  if (url && !/^https?:\/\//i.test(url)) url = `https://${url}`;
+  openResource(null, {
+    name: p.name, url: url || '', description: p.description.replace(/\s+/g, ' ').slice(0, 220),
+    category: p.category, tags: [], pricing: p.pricing || 'gratuit', lang: 'fr', addedAt: today(), proposal: p,
+  });
+}
+
+async function refuseProposal(number) {
+  const p = state.proposals.find((x) => x.number === number);
+  const dup = p.link && state.data.resources.find((r) => linkKey(r.url) === linkKey(p.link));
+  const reasons = {
+    duplicate: `Merci pour la proposition ! « ${dup?.name ?? p.name} » est déjà présent sur MMI Ressources.`,
+    scope: 'Merci pour la proposition ! Ce site ne correspond pas tout à fait aux ressources du site, je ne l\'ajoute pas pour le moment.',
+    broken: 'Merci pour la proposition ! Le lien ne fonctionne pas : n\'hésitez pas à en proposer un nouveau avec la bonne adresse.',
+  };
+  openModal(`
+    <div class="dialog-head"><h2 id="modal-title">Refuser « ${esc(p.name)} »</h2>
+      <button type="button" class="btn ghost small" data-action="close" aria-label="Fermer">${icon('x')}</button></div>
+    <div class="dialog-body">
+      <fieldset><legend class="legend">Raison</legend><div class="choices">
+        <label class="choice"><input type="radio" name="reason" value="duplicate" ${dup ? 'checked' : ''}><span>Déjà présent</span></label>
+        <label class="choice"><input type="radio" name="reason" value="scope" ${dup ? '' : 'checked'}><span>Hors sujet</span></label>
+        <label class="choice"><input type="radio" name="reason" value="broken"><span>Lien cassé</span></label>
+      </div></fieldset>
+      <label class="field"><span>Message publié sur GitHub</span>
+        <textarea class="textarea" id="refuse-message" rows="4" maxlength="2000">${esc(reasons[dup ? 'duplicate' : 'scope'])}</textarea>
+        <small>La proposition sera fermée ; la personne reçoit ce message par notification GitHub.</small></label>
+      <p class="form-error" id="refuse-error" role="alert" hidden></p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn ghost" data-action="close">Annuler</button>
+      <button type="button" class="btn danger" id="refuse-confirm">Refuser et fermer</button>
+    </div>`, { small: true });
+  $$('input[name="reason"]', modal).forEach((input) => input.addEventListener('change', () => { $('#refuse-message').value = reasons[input.value]; }));
+  $('#refuse-confirm').onclick = async () => {
+    $('#refuse-confirm').disabled = true;
+    try {
+      await finishProposal(number, 'refused', $('#refuse-message').value, true);
+      await closeModal(true);
+    } catch (error) {
+      $('#refuse-confirm').disabled = false;
+      $('#refuse-error').textContent = error.message;
+      $('#refuse-error').hidden = false;
+    }
+  };
+}
+
+/** Ferme la proposition sur GitHub et la retire de la liste. */
+async function finishProposal(number, decision, message, rethrow = false) {
+  try {
+    await api('POST', `/api/proposals/${number}/close`, { decision, message });
+    state.proposals = state.proposals.filter((p) => p.number !== number);
+    $('#count-proposals').textContent = state.proposals.length || '';
+    toast(decision === 'accepted' ? `Proposition n° ${number} fermée avec un remerciement.` : `Proposition n° ${number} refusée.`);
+    if (currentRoute() === 'propositions') renderProposals();
+  } catch (error) {
+    if (rethrow) throw error;
+    toast(`La ressource est enregistrée, mais la proposition n'a pas pu être fermée : ${error.message}`, { error: true });
+  }
+}
+
 /* --- Actions ------------------------------------------------------------ */
 const actions = {
   new: () => openResource(),
@@ -595,6 +705,10 @@ const actions = {
   close: () => closeModal(),
   'fetch-info': fetchInfo,
   'clear-filters': () => { state.search = ''; state.category = 'all'; state.onlyIncomplete = false; renderResources(); },
+  'toggle-incomplete': () => { state.onlyIncomplete = !state.onlyIncomplete; renderResources(); },
+  'proposal-accept': (el) => acceptProposal(Number(el.dataset.number)),
+  'proposal-refuse': (el) => refuseProposal(Number(el.dataset.number)),
+  'proposals-reload': () => loadProposals(true),
   'cat-add': () => { categoryDraft.push({ id: '', label: '', description: '' }); renderCategories(); $$('#cat-form input[data-key="label"]').at(-1).focus(); },
   'cat-remove': (el) => { categoryDraft.splice(Number(el.dataset.index), 1); renderCategories(); },
   'cat-up': (el) => moveCategory(Number(el.dataset.index), -1),
@@ -646,6 +760,7 @@ window.addEventListener('hashchange', () => { if (currentRoute() !== 'categories
     state.token = (await api('GET', '/api/session')).token;
     await reload();
     render();
+    loadProposals();
   } catch (error) {
     workspace.innerHTML = `<p class="notice error">${esc(error.message)}</p>`;
   }

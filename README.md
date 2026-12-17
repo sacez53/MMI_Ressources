@@ -35,6 +35,7 @@ Double-cliquez sur **`gerer-ressources.bat`** (Windows, Node.js 22 ou plus). Le 
 
 - **Ressources** : ajouter, modifier ou supprimer un lien, avec un formulaire guidé. Le bouton « Remplir automatiquement » lit le nom, la description et la langue sur le site. Les doublons sont signalés, et un aperçu montre la carte telle qu'elle apparaîtra. Une suppression peut être annulée juste après. Raccourcis : <kbd>/</kbd> pour chercher, <kbd>n</kbd> pour un nouveau lien.
 - **Fiches à compléter** : les liens sans type de ressource, avec une description trop courte (« A completer »…) ou en anglais sont signalés en haut de la liste et peuvent être affichés seuls.
+- **Propositions** : les liens proposés avec le bouton « Proposer un lien » du site (issues GitHub dont le titre commence par « [Ressource] ») s'affichent ici. « Accepter » pré-remplit le formulaire puis ferme l'issue avec un remerciement ; « Refuser » la ferme avec un message (déjà présent, hors sujet, lien cassé…). Nécessite [GitHub CLI](https://cli.github.com) connecté (`gh auth login`).
 - **Catégories** : renommer, décrire, réordonner, ajouter. Une catégorie ne peut être supprimée que si elle est vide.
 - **Vérifier les liens** : repère les sites fermés ou déplacés en une vingtaine de secondes.
 - **Sauvegardes** : une copie de `data.json` est faite avant chaque modification. Les 60 dernières sont gardées dans `.manager/backups/`, qui n'est pas versionné. Chaque copie peut être restaurée en un clic.

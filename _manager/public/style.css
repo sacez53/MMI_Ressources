@@ -221,3 +221,10 @@ fieldset { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
 /* --- Fiches à compléter et propositions --------------------------------- */
 .notice-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .res-name small.status-warn { color: var(--warn); }
+.proposals { display: grid; gap: 12px; }
+.proposal { padding: 16px 18px; display: grid; gap: 8px; }
+.proposal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.proposal-text { margin: 0; white-space: pre-line; }
+.proposal-raw { margin: 0; padding: 10px; border-radius: 8px; background: var(--surface-2); white-space: pre-wrap; font: 13px/1.5 var(--mono); color: var(--text-muted); }
+.proposal .hint { margin: 0; }
+.proposal .status-warn { margin: 0; }
