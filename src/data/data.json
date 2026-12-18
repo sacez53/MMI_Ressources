@@ -17,7 +17,8 @@
     { "id": "apprendre", "label": "Tutos & formations", "description": "Cours, conférences et exercices." },
     { "id": "histoire-design", "label": "Histoire du design", "description": "Culture et repères historiques." },
     { "id": "photographes", "label": "Photographes", "description": "Portfolios et archives de photographes." },
-    { "id": "portfolios-mmi", "label": "Portfolios MMI", "description": "Portfolios d'étudiants et d'anciens MMI." }
+    { "id": "portfolios-mmi", "label": "Portfolios MMI", "description": "Portfolios d'étudiants et d'anciens MMI." },
+    { "id": "games", "label": "Games", "description": "Jeu dans le navigateur" }
   ],
   "tags": {
     "outil": "S'utilise en ligne",
@@ -122,6 +123,7 @@
     { "id": "codrops", "name": "Codrops", "url": "https://tympanus.net/codrops/", "description": "Tutoriels et démos d'effets web créatifs.", "category": "dev-web", "tags": ["article", "cours"], "pricing": "gratuit", "lang": "en", "addedAt": "2026-12-16" },
     { "id": "gsap", "name": "GSAP", "url": "https://gsap.com/", "description": "Bibliothèque JavaScript d'animation, gratuite et très utilisée.", "category": "dev-web", "tags": ["outil"], "pricing": "gratuit", "lang": "en", "addedAt": "2026-12-16" },
     { "id": "docker-hub", "name": "Docker Hub", "url": "https://hub.docker.com/", "description": "Bienvenue dans le plus grand registre de conteneurs au monde, conçu pour permettre aux développeurs et aux contributeurs open source de trouver, d'utiliser et de partager leurs images de conteneurs.", "category": "dev-web", "tags": ["reference"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-12-18" },
+    { "id": "free-for-devs", "name": "Free For Devs", "url": "https://free-for.dev/", "description": "Les développeurs et les auteurs de projets open source disposent désormais d’un vaste éventail de services proposant des offres gratuites.", "category": "dev-web", "tags": ["communaute", "reference"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-12-18" },
 
     { "id": "tpgi-contrast", "name": "TPGi Colour Contrast Analyser", "url": "https://www.tpgi.com/color-contrast-checker/", "description": "Outil pour vérifier le contraste des couleurs.", "category": "accessibilite", "tags": ["outil"], "pricing": "gratuit", "lang": "en", "addedAt": "2026-09-03" },
     { "id": "webaim-contrast", "name": "WebAIM Contrast Checker", "url": "https://webaim.org/resources/contrastchecker/", "description": "Vérifier un contraste par rapport aux niveaux WCAG AA et AAA.", "category": "accessibilite", "tags": ["outil"], "pricing": "gratuit", "lang": "en", "addedAt": "2026-12-16" },
