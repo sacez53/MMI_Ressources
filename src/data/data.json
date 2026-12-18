@@ -17,8 +17,8 @@
     { "id": "apprendre", "label": "Tutos & formations", "description": "Cours, conférences et exercices." },
     { "id": "histoire-design", "label": "Histoire du design", "description": "Culture et repères historiques." },
     { "id": "photographes", "label": "Photographes", "description": "Portfolios et archives de photographes." },
-    { "id": "portfolios-mmi", "label": "Portfolios MMI", "description": "Portfolios d'étudiants et d'anciens MMI." },
-    { "id": "games", "label": "Games", "description": "Jeu dans le navigateur" }
+    { "id": "games", "label": "Games", "description": "Jeu dans le navigateur" },
+    { "id": "portfolios-mmi", "label": "Portfolios MMI", "description": "Portfolios d'étudiants et d'anciens MMI." }
   ],
   "tags": {
     "outil": "S'utilise en ligne",
@@ -58,6 +58,7 @@
     { "id": "cta-gallery", "name": "CTA.gallery", "url": "https://www.cta.gallery/", "description": "Galerie d'appels à l'action (les boutons et blocs qui incitent à cliquer), pour s'inspirer.", "category": "inspiration", "tags": ["galerie"], "pricing": "gratuit", "lang": "en", "addedAt": "2026-12-17" },
     { "id": "ogfolio", "name": "OGFolio", "url": "https://www.ogfolio.com/", "description": "Galerie d'images Open Graph, les aperçus affichés quand on partage un lien sur les réseaux.", "category": "inspiration", "tags": ["galerie"], "pricing": "gratuit", "lang": "en", "addedAt": "2026-12-17" },
     { "id": "landingfolio", "name": "Landingfolio", "url": "https://www.landingfolio.com/", "description": "Exemples de landing pages (pages d'atterrissage), avec des templates et des composants à réutiliser.", "category": "inspiration", "tags": ["galerie", "banque"], "pricing": "freemium", "lang": "en", "addedAt": "2026-12-17" },
+    { "id": "jellykit", "name": "jellykit", "url": "https://jellykit.site/", "description": "540 tools gratuits sans compte", "category": "inspiration", "tags": ["outil"], "pricing": "gratuit", "lang": "en", "addedAt": "2026-12-18" },
 
     { "id": "figma", "name": "Figma", "url": "https://www.figma.com/fr-fr/", "description": "Outil collaboratif de design d'interface et de prototypage.", "category": "ui-ux", "tags": ["outil", "logiciel"], "pricing": "freemium", "lang": "fr", "addedAt": "2026-12-16" },
     { "id": "penpot", "name": "Penpot", "url": "https://penpot.app/", "description": "Alternative open source à Figma, basée sur les standards du web.", "category": "ui-ux", "tags": ["outil", "logiciel", "open-source"], "pricing": "gratuit", "lang": "en", "addedAt": "2026-12-16" },
@@ -156,6 +157,10 @@
     { "id": "sophie-calle", "name": "Sophie Calle", "url": "https://www.perrotin.com/fr/artists/Sophie_Calle/1", "description": "Page de l'artiste Sophie Calle à la galerie Perrotin.", "category": "photographes", "tags": ["portfolio"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-09-03" },
     { "id": "robert-frank", "name": "Robert Frank", "url": "https://www.mep-fr.org/les-collections/robert-frank/", "description": "Œuvres de Robert Frank dans les collections de la MEP.", "category": "photographes", "tags": ["portfolio"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-09-03" },
     { "id": "adrien-favre", "name": "Adrien Favre", "url": "https://www.adrien-favre.com/", "description": "Photographie de nature.", "category": "photographes", "tags": ["portfolio"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-09-03" },
+
+    { "id": "wikimaster", "name": "wikimaster", "url": "https://www.wiki-masters.com", "description": "TCG wikipedia", "category": "games", "tags": ["outil"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-12-18" },
+    { "id": "game-larp", "name": "Game Larp", "url": "https://gamelarp.com/", "description": "Des jeux de qualité console, jouables gratuitement dans votre navigateur.", "category": "games", "tags": ["outil"], "pricing": "gratuit", "lang": "en", "addedAt": "2026-12-18" },
+    { "id": "itch-io", "name": "itch.io", "url": "https://itch.io/", "description": "Si tu veux découvrir des jeux indées ou meme jouer à des demo dans ton navigateur, tu peut. Les téléchargements de la majorités des jeux sont gratuits, et attention, lorsque tu veux télécharger une page te propose de fai", "category": "games", "tags": ["outil"], "pricing": "gratuit", "lang": "en", "addedAt": "2026-12-18" },
 
     { "id": "maxime-mandin", "name": "Maxime Mandin", "url": "https://mandinmaxime.vercel.app/", "description": "Portfolio d'un étudiant MMI.", "category": "portfolios-mmi", "tags": ["portfolio"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-09-03" },
     { "id": "eliot-chataigner", "name": "Eliot Chataigner", "url": "https://eliotchataigner.fr/", "description": "Portfolio d'un étudiant MMI.", "category": "portfolios-mmi", "tags": ["portfolio"], "pricing": "gratuit", "lang": "fr", "addedAt": "2026-09-03" },
