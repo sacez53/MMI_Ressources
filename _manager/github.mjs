@@ -53,9 +53,32 @@ export function parseIssueBody(body) {
   return fields;
 }
 
+/**
+ * Une issue est une proposition si elle vient du formulaire « Proposer une ressource » :
+ * titre « [Ressource] … », étiquette « ressource », ou corps contenant les questions du formulaire
+ * (l'auteur peut effacer le préfixe du titre, et l'étiquette n'existe pas forcément sur le dépôt).
+ */
+export function isProposal(issue) {
+  const body = String(issue.body ?? "");
+  return (
+    issue.title.trim().startsWith(TITLE_PREFIX) ||
+    issue.labels?.some((l) => l.name === "ressource") ||
+    (/^###\s+Nom de la ressource\s*$/m.test(body) && /^###\s+Lien\s*$/m.test(body))
+  );
+}
+
+const looksLikeUrl = (value) => /^(?:https?:\/\/)?(?:www\.)?[\w-]+(?:\.[\w-]+)+(?:\/\S*)?$/i.test(value.trim());
+
 export function proposalFromIssue(issue, categories) {
   const f = parseIssueBody(issue.body);
-  const name = f["Nom de la ressource"] || issue.title.replace(TITLE_PREFIX, "").trim();
+  let name = f["Nom de la ressource"] || issue.title.replace(TITLE_PREFIX, "").trim();
+  // Issue écrite sans le formulaire : on prend le premier lien trouvé dans le titre ou le texte.
+  let link = (f["Lien"] || (Object.keys(f).length ? "" : `${issue.title} ${issue.body ?? ""}`.match(/https?:\/\/[^\s)<>"']+/i)?.[0].replace(/[.,;:!?]+$/, "")) || "").trim();
+  // Champs inversés ou lien mis à la place du nom : on garde le lien le plus complet et un nom lisible.
+  if (looksLikeUrl(name)) {
+    if (!link || !looksLikeUrl(link) || (/^https?:\/\//i.test(name) && !/^https?:\/\//i.test(link))) link = name;
+    name = name.replace(/^https?:\/\//i, "").replace(/^www\./, "").replace(/\/.*$/, "");
+  }
   const categoryLabel = f["Catégorie"] || "";
   const category = categories.find((c) => c.label.toLowerCase() === categoryLabel.toLowerCase())?.id ?? "";
   const pricing = PRICING[(f["Tarif"] || "").toLowerCase()] ?? "";
@@ -65,7 +88,7 @@ export function proposalFromIssue(issue, categories) {
     author: issue.author?.login ?? "",
     createdAt: issue.createdAt,
     name,
-    link: (f["Lien"] || "").trim(),
+    link,
     categoryLabel,
     category,
     pricingLabel: f["Tarif"] || "",
@@ -88,7 +111,8 @@ export async function listProposals(root, categories) {
     issues = JSON.parse(await gh(root, ["issue", "list", "--repo", repo, "--state", "open", "--limit", "100", "--json", "number,title,body,author,createdAt,url,labels"]));
   }
   return issues
-    .filter((i) => i.title.startsWith(TITLE_PREFIX) || i.labels?.some((l) => l.name === "ressource"))
+    // Toutes les issues ouvertes, sauf le ticket automatique des liens cassés (ce n'est pas une proposition).
+    .filter((i) => !i.labels?.some((l) => l.name === "lien-cassé"))
     .map((i) => proposalFromIssue(i, categories))
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }

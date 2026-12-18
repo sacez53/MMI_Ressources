@@ -608,11 +608,11 @@ function renderProposals() {
   workspace.innerHTML = `
     <div class="page-head">
       <div><h1>Propositions</h1>
-        <p>Liens proposés par les étudiants avec le bouton « Proposer un lien » du site (issues GitHub). Acceptez-les pour pré-remplir le formulaire, ou refusez-les avec un mot d'explication.</p></div>
+        <p>Issues ouvertes sur GitHub : liens proposés avec le bouton « Proposer un lien » du site, ou messages écrits librement. Acceptez-les pour pré-remplir le formulaire, ou refusez-les avec un mot d'explication.</p></div>
       <button type="button" class="btn" data-action="proposals-reload">Actualiser</button>
     </div>
     ${state.proposalsError ? `<p class="notice error">${esc(state.proposalsError)}</p>` : ''}
-    ${!state.proposalsError && !list.length ? '<div class="panel empty">Aucune proposition en attente.</div>' : ''}
+    ${!state.proposalsError && !list.length ? '<div class="panel empty">Aucune issue ouverte sur GitHub.</div>' : ''}
     <div class="proposals">${list.map((p) => {
       const dup = p.link && state.data.resources.find((r) => linkKey(r.url) === linkKey(p.link));
       return `<article class="panel proposal">
