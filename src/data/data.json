@@ -16,6 +16,7 @@
     { "id": "tendances", "label": "Tendances & veille", "description": "Articles et newsletters pour rester à jour." },
     { "id": "apprendre", "label": "Tutos & formations", "description": "Cours, conférences et exercices." },
     { "id": "histoire-design", "label": "Histoire du design", "description": "Culture et repères historiques." },
+    { "id": "ia-skills", "label": "IA / Skills", "description": "IA et skills" },
     { "id": "photographes", "label": "Photographes", "description": "Portfolios et archives de photographes." },
     { "id": "games", "label": "Games", "description": "Jeu dans le navigateur" },
     { "id": "portfolios-mmi", "label": "Portfolios MMI", "description": "Portfolios d'étudiants et d'anciens MMI." }
