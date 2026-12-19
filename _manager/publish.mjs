@@ -1,9 +1,15 @@
-// « Mettre en ligne » : enregistre src/data/data.json dans Git puis l'envoie sur GitHub.
+// « Mettre en ligne » : enregistre src/data/data.json (et la liste des catégories du formulaire
+// « Proposer une ressource ») dans Git puis les envoie sur GitHub.
 // Le workflow GitHub Pages reconstruit ensuite le site tout seul.
 import { execFile } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 import { DATA_FILE, UserError } from "./store.mjs";
+import { isTemplateOutdated, syncTemplate, TEMPLATE_FILE } from "./issue-template.mjs";
 
 const DEPLOY_BRANCH = "main";
+
+const readCategories = (root) => JSON.parse(fs.readFileSync(path.join(root, DATA_FILE), "utf8")).categories;
 
 function git(root, args, timeout = 60_000) {
   return new Promise((resolve, reject) => {
@@ -27,11 +33,12 @@ export async function publishStatus(root) {
   const branch = (await git(root, ["rev-parse", "--abbrev-ref", "HEAD"])).trim();
   // « git diff » ignore les différences de fins de ligne, contrairement à un simple changement de date du fichier.
   const dataChanged = (await git(root, ["diff", "--numstat", "HEAD", "--", DATA_FILE])).trim() !== "";
+  const formChanged = isTemplateOutdated(root, readCategories(root)) || (await git(root, ["diff", "--numstat", "HEAD", "--", TEMPLATE_FILE])).trim() !== "";
   const others = (await git(root, ["status", "--porcelain=v1"]))
     .split("\n")
     .filter(Boolean)
     .map((l) => l.slice(3))
-    .filter((p) => p !== DATA_FILE && !p.startsWith(".manager/"));
+    .filter((p) => p !== DATA_FILE && p !== TEMPLATE_FILE && !p.startsWith(".manager/"));
   let diff = { added: 0, removed: 0 };
   if (dataChanged) {
     const stat = (await git(root, ["diff", "--numstat", "HEAD", "--", DATA_FILE])).trim().split(/\s+/);
@@ -42,7 +49,7 @@ export async function publishStatus(root) {
     upstream = (await git(root, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"])).trim();
     [ahead, behind] = (await git(root, ["rev-list", "--left-right", "--count", "HEAD...@{u}"])).trim().split(/\s+/).map(Number);
   } catch {}
-  return { branch, deployBranch: DEPLOY_BRANCH, dataChanged, diff, otherChanges: others.length, upstream, ahead, behind };
+  return { branch, deployBranch: DEPLOY_BRANCH, dataChanged, formChanged, diff, otherChanges: others.length, upstream, ahead, behind };
 }
 
 let running = false;
@@ -53,17 +60,19 @@ export async function publish(root, { message = "", validate } = {}) {
     const status = await publishStatus(root);
     if (status.branch !== DEPLOY_BRANCH) throw new UserError(`Vous êtes sur la branche « ${status.branch} ». Revenez sur « ${DEPLOY_BRANCH} » pour mettre en ligne.`, 409);
     if (!status.upstream) throw new UserError(`La branche ${status.branch} n'est pas reliée à GitHub.`, 409);
-    if (!status.dataChanged && !status.ahead) return { published: false, reason: "Rien de nouveau à mettre en ligne." };
+    if (!status.dataChanged && !status.formChanged && !status.ahead) return { published: false, reason: "Rien de nouveau à mettre en ligne." };
     const errors = validate?.() ?? [];
     if (errors.length) throw new UserError(`Les données contiennent ${errors.length} erreur(s) : ${errors[0]}`, 422);
 
     let commit = null;
-    if (status.dataChanged) {
+    if (status.dataChanged || status.formChanged) {
       const subject = String(message).replace(/\s+/g, " ").trim().slice(0, 120) || "Mise à jour des ressources depuis le gestionnaire";
       try {
-        await git(root, ["add", "--", DATA_FILE]);
-        // Seul le fichier de données est enregistré, même si d'autres fichiers sont en cours de modification.
-        await git(root, ["commit", "--quiet", "-m", subject, "--", DATA_FILE]);
+        syncTemplate(root, readCategories(root));
+        const files = [status.dataChanged && DATA_FILE, status.formChanged && TEMPLATE_FILE].filter(Boolean);
+        await git(root, ["add", "--", ...files]);
+        // Seuls ces fichiers sont enregistrés, même si d'autres sont en cours de modification.
+        await git(root, ["commit", "--quiet", "-m", subject, "--", ...files]);
       } catch (error) {
         if (/user\.(?:name|email)|identity/i.test(error.stderr)) throw new UserError('Git ne connaît pas votre nom. Dans un terminal : git config --global user.name "Votre nom" puis git config --global user.email "votre@email".', 409);
         throw new UserError(`L'enregistrement Git a échoué : ${error.stderr.trim().split("\n").pop() || error.message}`, 500);

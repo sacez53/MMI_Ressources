@@ -84,7 +84,7 @@ async function reload() {
 async function refreshPublishBadge() {
   try {
     state.publish = await api('GET', '/api/publish');
-    const pending = state.publish.dataChanged || state.publish.ahead > 0;
+    const pending = state.publish.dataChanged || state.publish.formChanged || state.publish.ahead > 0;
     const badge = $('#pending-badge');
     badge.hidden = !pending;
     badge.textContent = '•';
@@ -552,19 +552,19 @@ async function openPublish() {
       <div class="dialog-foot"><button type="button" class="btn" data-action="close">Fermer</button></div>`;
     return;
   }
-  const nothing = !s.dataChanged && !s.ahead;
+  const nothing = !s.dataChanged && !s.formChanged && !s.ahead;
   $('#modal-content').innerHTML = `
     <div class="dialog-head"><h2 id="modal-title">Mettre en ligne</h2>
       <button type="button" class="btn ghost small" data-action="close" aria-label="Fermer">${icon('x')}</button></div>
     <div class="dialog-body">
       ${nothing ? '<p class="m0">Tout est déjà en ligne : aucune modification en attente.</p>' : `
-        <p class="mt0">${s.dataChanged ? `La liste des ressources a changé (${plural(s.diff.added, 'ligne ajoutée', 'lignes ajoutées')}, ${plural(s.diff.removed, 'ligne retirée', 'lignes retirées')}).` : 'Des modifications déjà enregistrées attendent d\'être envoyées.'}
-        Elles seront envoyées sur GitHub ; le site se met à jour tout seul en 1 à 2 minutes.</p>
-        ${s.dataChanged ? `<label class="field"><span>Résumé des changements <small>(facultatif)</small></span>
+        <p class="mt0">${s.dataChanged ? `La liste des ressources a changé (${plural(s.diff.added, 'ligne ajoutée', 'lignes ajoutées')}, ${plural(s.diff.removed, 'ligne retirée', 'lignes retirées')}).` : s.formChanged ? '' : 'Des modifications déjà enregistrées attendent d\'être envoyées.'}${s.formChanged ? ' Les catégories du formulaire « Proposer un lien » seront mises à jour.' : ''}
+        Ces changements seront envoyés sur GitHub ; le site se met à jour tout seul en 1 à 2 minutes.</p>
+        ${s.dataChanged || s.formChanged ? `<label class="field"><span>Résumé des changements <small>(facultatif)</small></span>
           <input class="input" id="publish-message" maxlength="120" placeholder="Ex. : Ajout de 3 sites de typographie" autofocus></label>` : ''}
         ${s.branch !== s.deployBranch ? `<p class="notice warn">Vous êtes sur la branche « ${esc(s.branch)} » : revenez sur « ${esc(s.deployBranch)} » pour publier.</p>` : ''}
         ${s.behind ? '<p class="notice warn">GitHub contient des modifications plus récentes que cet ordinateur. Récupérez-les d\'abord (git pull).</p>' : ''}
-        <p class="hint">Seul le fichier des ressources est envoyé, même si d'autres fichiers du projet sont en cours de modification.</p>
+        <p class="hint">Seuls les ressources et le formulaire de proposition sont envoyés, même si d'autres fichiers du projet sont en cours de modification.</p>
         <p class="form-error" id="publish-error" role="alert" hidden></p>`}
     </div>
     <div class="dialog-foot">

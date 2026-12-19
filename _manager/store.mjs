@@ -4,6 +4,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dataWarnings, incompleteReasons, LANGS, serializeData, validateData } from "../scripts/validate.mjs";
+import { syncTemplate } from "./issue-template.mjs";
 
 export const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DATA_FILE = "src/data/data.json";
@@ -79,6 +80,11 @@ export function createStore(root = projectRoot) {
     const output = serializeData(data);
     fs.writeFileSync(tmp, current.text.includes("\r\n") ? output.replace(/\n/g, "\r\n") : output);
     fs.renameSync(tmp, file);
+    try {
+      syncTemplate(root, data.categories);
+    } catch (error) {
+      console.error("Formulaire GitHub non mis à jour :", error); // sera retenté à la mise en ligne
+    }
     return { ...get(), result };
   }
 
